@@ -5,7 +5,7 @@ Archive a project while connected, browse its files and history in a browser,
 then clone it from your own server over HTTPS. A second computer on the same
 network needs Git and access to Vault. It does not need a GitHub account.
 
-**0.5.0 preview · Linux AMD64 · Independent community project.**
+**Source 0.5.0 · Docker preview 0.6.0 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
 also works without N.O.M.A.D. This preview has no official catalog endorsement.
 
@@ -43,10 +43,18 @@ not a backup of the server.
 
 ## Start here
 
-For a custom app, follow the [Supply Depot instructions](INSTALL.md). For the
-Clone Assistant in this source version, use the **build from source** route
-until a matching container release is available. Existing installations using
-an older preview may show only the administrator clone option.
+Follow the [Supply Depot instructions](INSTALL.md). The rolling Docker image
+`ghcr.io/sefaal/repository-vault:preview` now includes the Clone Assistant
+and the 0.6.0 offline build package preview. The source in this repository
+remains at 0.5.0 during testing.
+
+Back up the data folder before updating. If already on the rolling image, use
+**Manage → Update (pull latest)**. Keep the same storage mount. For an existing
+PlatformIO archive, open **Offline build → Check dependencies** while connected.
+Vault checks for matching Arduino library ZIPs at downloads.arduino.cc.
+Review missing items for your board before exporting. The package includes
+source, available dependencies, checksums and a guide. Toolchains and indirect
+dependencies may still be needed. Offline compilation is unverified.
 
 ## Development and feedback
 
