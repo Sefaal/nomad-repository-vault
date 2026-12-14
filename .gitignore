@@ -1,0 +1,17 @@
+.env
+data/
+__pycache__/
+*.pyc
+
+*.key
+*.crt
+*.pem
+
+/dist/
+.env.*
+*.sqlite*
+*.bundle
+*.tar.gz
+*.zip
+*.log
+.DS_Store

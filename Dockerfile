@@ -1,0 +1,10 @@
+FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/* && useradd -u 10001 -m vault && mkdir /data && chown vault:vault /data
+WORKDIR /app
+COPY --chmod=0644 app.py vault.py dashboard.py storage.py jobs.py packages.py library.py clone.py clone_access.py clone_panel.py assistant.js preferences.py reader.py models.js progress.js activity.py progress.py assistant_jobs.py RESTORE.md ./
+USER vault
+LABEL org.opencontainers.image.version="0.5.0-preview"
+HEALTHCHECK --interval=30s --timeout=5s CMD ["python","-c","import http.client,ssl;c=http.client.HTTPSConnection('127.0.0.1',8080,context=ssl._create_unverified_context(),timeout=3);c.request('GET','/');exit(c.getresponse().status!=401)"]
+ENV VAULT_REQUIRE_MOUNT=1 VAULT_DATA=/data VAULT_BIND=0.0.0.0 PYTHONDONTWRITEBYTECODE=1
+EXPOSE 8080
+CMD ["python","app.py"]
