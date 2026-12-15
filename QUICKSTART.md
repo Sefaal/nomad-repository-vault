@@ -46,7 +46,10 @@ Keep existing folders intact.
 
 ### 3. Fill in Supply Depot
 
-Use a protected N.O.M.A.D. admin session over HTTPS or an SSH tunnel.
+If you already open N.O.M.A.D. over trusted HTTPS, use your usual address.
+If it starts with `http://`, follow [Open Supply Depot securely](#open-supply-depot-securely)
+to set up an SSH tunnel before entering your setup code. Keep it open through step 5.
+
 Choose **Supply Depot → Add Custom App**. Keep the defaults for other fields.
 
 | Field | Enter |
@@ -82,6 +85,10 @@ Click **Install**. Wait for Vault to show **Running**.
 Bookmark the HTTPS address. Try adding `https://github.com/octocat/Hello-World`.
 Restart just Vault and confirm the repository and login still work.
 
+**For everyday use,** open your verified Vault HTTPS bookmark on your local
+network. You can close the SSH tunnel with Ctrl+C. Reopen it whenever you
+need to manage the HTTP-only N.O.M.A.D. dashboard.
+
 ## Open Supply Depot securely
 
 If you already use trusted HTTPS for N.O.M.A.D., use that address.
@@ -98,7 +105,7 @@ Sign in and leave the window open. A blank terminal is normal. Open
 [the protected dashboard](http://127.0.0.1:18080) on the same computer.
 The tunnel protects the dashboard. Use the server’s actual local address
 for Vault’s certificate and HTTPS bookmark. Close the tunnel with Ctrl+C
-when you finish.
+when you finish. [Return to step 3](#3-fill-in-supply-depot).
 
 ## Update an existing Vault
 
