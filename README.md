@@ -19,7 +19,7 @@ Already have **Repository Vault** installed? [Update Vault](QUICKSTART.md#update
 
 ## About this preview
 
-**Source 0.5.0 · Docker preview 0.7.0 · Linux AMD64 · Independent community project.**
+**Source 0.5.0 · Docker preview 0.7.2 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
 also works without N.O.M.A.D. This preview has no official catalog endorsement.
 
@@ -55,13 +55,17 @@ library. Read-only tokens grant access to a whole repository, including its
 history. Back up the data folder separately. An archive on the same disk is
 not a backup of the server.
 
-## Docker preview 0.7.0
+## Docker preview 0.7.2
+
+This is a testing release. There is no stable release yet. The quickstart
+uses the rolling preview. Choose the [fixed version](QUICKSTART.md#update-a-fixed-version)
+if you want to control when you change versions.
 
 The rolling image includes in-page dependency progress and searchable
 release downloads. For existing projects, open **Offline build** and recheck
-dependencies while online. The first five GitHub release results are checked
+dependencies while online. The first six GitHub release results are checked
 for stable releases with archived tags and SHA-256 digests. Each pass allows
-up to 128 MiB of new release files. Recheck to continue pending downloads.
+up to 128 MiB of new release files. Batches resume automatically. If paused, check the reason and choose **Resume releases**.
 A checksum alone cannot establish hardware compatibility.
 
 The Docker image includes newer features than the 0.5.0 source here.
