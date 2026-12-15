@@ -5,11 +5,13 @@ Archive a project while connected, browse its files and history in a browser,
 then clone it from your own server over HTTPS. A second computer on the same
 network needs Git and access to Vault. It does not need a GitHub account.
 
-**Source 0.5.0 · Docker preview 0.6.0 · Linux AMD64 · Independent community project.**
+**Source 0.5.0 · Docker preview 0.7.0 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
 also works without N.O.M.A.D. This preview has no official catalog endorsement.
 
-[Install and upgrade](INSTALL.md) · [Clone securely](CLONING.md) · [Library and offline builds](LIBRARY.md) · [Restore a ZIP](RESTORE.md) · [Companion API](READER.md)
+**[Install on N.O.M.A.D.](QUICKSTART.md#first-installation)** · **[Update an existing Vault](QUICKSTART.md#update-an-existing-vault)**
+
+[Advanced installation](INSTALL.md) · [Clone securely](CLONING.md) · [Library and offline builds](LIBRARY.md) · [Restore a ZIP](RESTORE.md) · [Companion API](READER.md)
 
 ## What you can do
 
@@ -31,9 +33,9 @@ The first download and upstream updates need internet access. Archive the
 projects you want, then test a clone with internet access disconnected while
 keeping your LAN up. Keep an offline copy of Git and any needed build tools.
 
-Vault archives advertised Git history. It does not mirror issues, hosted
+Vault archives advertised Git history. It does not mirror issues, all hosted
 release downloads, Git LFS payloads, submodule repositories or every build
-dependency. It can cache some pinned npm packages. A successful sync does
+dependency. The Docker preview caches selected npm, Arduino, Python and Rust packages. A successful sync does
 not guarantee an offline build. Treat downloaded code as untrusted.
 
 Keep Vault on a trusted private network. A single administrator controls the
@@ -41,20 +43,18 @@ library. Read-only tokens grant access to a whole repository, including its
 history. Back up the data folder separately. An archive on the same disk is
 not a backup of the server.
 
-## Start here
+## Docker preview 0.7.0
 
-Follow the [Supply Depot instructions](INSTALL.md). The rolling Docker image
-`ghcr.io/sefaal/repository-vault:preview` now includes the Clone Assistant
-and the 0.6.0 offline build package preview. The source in this repository
-remains at 0.5.0 during testing.
+The rolling image includes in-page dependency progress and searchable
+release downloads. For existing projects, open **Offline build** and recheck
+dependencies while online. The first five GitHub release results are checked
+for stable releases with archived tags and SHA-256 digests. Each pass allows
+up to 128 MiB of new release files. Recheck to continue pending downloads.
+A checksum alone cannot establish hardware compatibility.
 
-Back up the data folder before updating. If already on the rolling image, use
-**Manage → Update (pull latest)**. Keep the same storage mount. For an existing
-PlatformIO archive, open **Offline build → Check dependencies** while connected.
-Vault checks for matching Arduino library ZIPs at downloads.arduino.cc.
-Review missing items for your board before exporting. The package includes
-source, available dependencies, checksums and a guide. Toolchains and indirect
-dependencies may still be needed. Offline compilation is unverified.
+The Docker image includes newer features than the 0.5.0 source here.
+Use the image for this preview. Back up the full data folder before updating.
+A local catalog checkpoint before schema changes cannot recover a failed disk.
 
 ## Development and feedback
 

@@ -1,5 +1,9 @@
 # Install Repository Vault
 
+**[First-time Supply Depot setup](QUICKSTART.md#first-installation)** · **[Update an existing Vault](QUICKSTART.md#update-an-existing-vault)**
+
+The detailed instructions below cover custom storage, source builds and Compose.
+
 Choose one deployment method. Supply Depot manages the container for you.
 Docker Compose is an alternative if you maintain Docker yourself. Never point
 two running containers at the same data directory.
@@ -14,7 +18,9 @@ Use a protected admin session such as HTTPS or an SSH tunnel for Supply Depot.
 Limit Vault access to trusted devices with Docker-aware firewall rules. Do
 not forward this port to the internet. Prevent outbound access to internal
 and link-local services, allowing only required destinations. Vault needs
-DNS and HTTPS to the selected Git hosts and optionally registry.npmjs.org.
+DNS and HTTPS to the selected Git hosts and the package hosts needed by your projects. These may include registry.npmjs.org,
+downloads.arduino.cc, files.pythonhosted.org and static.crates.io. GitHub release
+downloads use api.github.com, github.com and release-assets.githubusercontent.com.
 The optional AI integration needs access to the configured N.O.M.A.D. host.
 
 ## 2. Prepare persistent storage
@@ -64,8 +70,7 @@ Never mount a whole drive, a Docker socket or other applications' data.
 
 **Published preview.** Enter `ghcr.io/sefaal/repository-vault:preview` in
 Supply Depot to follow approved preview updates. The numbered tag
-`ghcr.io/sefaal/repository-vault:0.4.4-preview` is a fixed earlier release
-without the Clone Assistant. No registry login is required for these images.
+`ghcr.io/sefaal/repository-vault:0.7.0-preview` keeps this version until you change it. No registry login is required for these images.
 
 **Build from source.** For 0.5.0 with Clone Assistant, download this source
 tree to the server. From the directory containing Dockerfile, run the following
