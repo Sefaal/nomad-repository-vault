@@ -1,6 +1,9 @@
 # Install Repository Vault
 
-**[First-time Supply Depot setup](QUICKSTART.md#first-installation)** · **[Update an existing Vault](QUICKSTART.md#update-an-existing-vault)**
+**Already using Vault?** Please see [Update an existing Vault](QUICKSTART.md#update-an-existing-vault).
+You can skip the installation steps below.
+
+If you haven’t installed Vault yet, please see [First installation](QUICKSTART.md#first-installation).
 
 The detailed instructions below cover custom storage, source builds and Compose.
 

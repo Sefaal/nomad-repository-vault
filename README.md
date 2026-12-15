@@ -1,5 +1,17 @@
 # Repository Vault
 
+## Already using Vault?
+
+After a full backup, go to **Supply Depot → Repository Vault → Manage →
+Update (pull latest)** for the `:preview` image. Keep your existing storage
+folder. Open your usual HTTPS bookmark and check your saved repositories.
+
+- If you haven’t backed up yet, please see [Back up before updating](QUICKSTART.md#back-up-before-updating).
+- If your image ends in a version number, please see [Update a fixed version](QUICKSTART.md#update-a-fixed-version).
+- If you haven’t installed Vault yet, please see [First installation](QUICKSTART.md#first-installation).
+
+## What is Repository Vault?
+
 Keep a local library of public Git repositories for use when the internet is down.
 Archive a project while connected, browse its files and history in a browser,
 then clone it from your own server over HTTPS. A second computer on the same
@@ -8,8 +20,6 @@ network needs Git and access to Vault. It does not need a GitHub account.
 **Source 0.5.0 · Docker preview 0.7.0 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
 also works without N.O.M.A.D. This preview has no official catalog endorsement.
-
-**[Install on N.O.M.A.D.](QUICKSTART.md#first-installation)** · **[Update an existing Vault](QUICKSTART.md#update-an-existing-vault)**
 
 [Advanced installation](INSTALL.md) · [Clone securely](CLONING.md) · [Library and offline builds](LIBRARY.md) · [Restore a ZIP](RESTORE.md) · [Companion API](READER.md)
 

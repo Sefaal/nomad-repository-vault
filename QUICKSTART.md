@@ -1,23 +1,40 @@
 # Repository Vault on N.O.M.A.D.
 
-[Already installed? Update here](#update-an-existing-vault) · [First installation](#first-installation)
-
 ## Update an existing Vault
 
-1. In **Supply Depot → Repository Vault → Manage**, note the current image,
-   port, environment variables and storage path privately. Confirm your usual
-   drive is mounted and the folder still maps to `/data`.
-2. Stop **only Repository Vault**. [Back up the entire data folder](INSTALL.md#updates-backups-and-removal)
-   to a separate protected location. Wait to update if you have no usable backup.
-3. If the image ends in `:preview`, choose **Update (pull latest)**.
-   If it ends in a version number, use **Edit** and change only the image
-   to `ghcr.io/sefaal/repository-vault:0.7.0-preview`. Keep your storage path
-   and all other settings. Start Vault if needed.
-4. Open your usual HTTPS bookmark. Use your existing login. If you see a new
-   setup screen, stop and check the mount before entering anything.
-5. Check that your library is there. Open a repository → **Offline build** →
-   **Check dependencies** or **Recheck libraries**. Watch progress on that page.
-   On eligible GitHub projects, expand **Saved release files** to search by board.
+If you haven’t installed Vault yet, please see [First installation](#first-installation).
+
+1. **Back up Vault.** Stop only Repository Vault. If you haven’t backed up the
+   full data folder yet, please see [Back up before updating](#back-up-before-updating).
+2. **Update.** In **Supply Depot → Repository Vault → Manage**, choose
+   **Update (pull latest)** if your image ends in `:preview`. Keep the same
+   storage folder and port. If your image has a version number, please see
+   [Update a fixed version](#update-a-fixed-version).
+3. **Check your library.** Start Vault if needed. Open your usual HTTPS
+   bookmark and sign in with your existing password. Open a saved repository.
+
+If Vault asks you to set up a new account, **stop**. Check that the original
+drive is mounted and the original folder still maps to `/data`. If the Open
+button fails, please see [Troubleshooting](INSTALL.md#troubleshooting).
+
+**Try the new features.** Open a repository → **Offline build** → **Check
+dependencies** or **Recheck libraries**. Watch progress there. Expand **Saved
+release files** when available to search for firmware.
+
+### Back up before updating
+
+With Vault stopped, copy the entire folder mapped to `/data` to a separate,
+protected drive or NAS. Preserve permissions. Confirm the copy contains
+`catalog.sqlite` and your `repos` folder. Keep a private record of your
+image, storage path, port and settings. A repository ZIP alone cannot restore
+your login or settings. If you have nowhere to save a full backup yet, restart
+your current version and wait to update. See [Backup and rollback](INSTALL.md#updates-backups-and-removal).
+
+### Update a fixed version
+
+In **Manage → Edit**, change only **Docker Image** to
+`ghcr.io/sefaal/repository-vault:0.7.0-preview`. Choose **Save & Recreate**.
+Return to step 3 above.
 
 ## First installation
 
