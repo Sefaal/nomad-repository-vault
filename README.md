@@ -1,3 +1,5 @@
+<img src="rv.svg" width="96" height="96" alt="RV">
+
 # Repository Vault
 
 Save public Git repositories on your N.O.M.A.D. server so you can browse

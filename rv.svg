@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Repository Vault</title>
+  <rect x="2" y="2" width="124" height="124" rx="29" fill="#10232d" stroke="#355563" stroke-width="3"/>
+  <path fill="#f3faf9" fill-rule="evenodd" d="M15 99V30h27a23 23 0 0 1 10 44L69 99H49L35 77h-3v22ZM30 69h16l-4-11a10 10 0 1 0-8 0Z"/>
+  <path fill="#10232d" d="M37 42H80V65H40Z"/>
+  <path fill="#80ebc4" d="M36 49L40 45H84V55H64V60H58V55H53V62H47V55H40L36 52Z"/>
+  <path stroke="#10232d" stroke-width="2" d="M42 49H73"/>
+  <path fill="#80ebc4" d="M69 25H83L93 58 103 25H117L100 75H86Z"/>
+</svg>
