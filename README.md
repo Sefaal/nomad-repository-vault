@@ -1,21 +1,21 @@
 # Repository Vault
 
-## Already using Vault?
+Save public Git repositories on your N.O.M.A.D. server so you can browse
+and clone them when the internet is down.
 
-After a full backup, go to **Supply Depot → Repository Vault → Manage →
-Update (pull latest)** for the `:preview` image. Keep your existing storage
-folder. Open your usual HTTPS bookmark and check your saved repositories.
+## Already running N.O.M.A.D.?
 
-- If you haven’t backed up yet, please see [Back up before updating](QUICKSTART.md#back-up-before-updating).
-- If your image ends in a version number, please see [Update a fixed version](QUICKSTART.md#update-a-fixed-version).
-- If you haven’t installed Vault yet, please see [First installation](QUICKSTART.md#first-installation).
+**[Install Repository Vault through Supply Depot](QUICKSTART.md#first-installation)**
 
-## What is Repository Vault?
+You’ll prepare a folder on your server, add Vault as a custom app, then
+verify the secure connection and sign in. You can use your existing disk.
 
-Keep a local library of public Git repositories for use when the internet is down.
-Archive a project while connected, browse its files and history in a browser,
-then clone it from your own server over HTTPS. A second computer on the same
-network needs Git and access to Vault. It does not need a GitHub account.
+If you haven’t installed N.O.M.A.D. yet, start with the
+[Project N.O.M.A.D. installation guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
+
+Already have **Repository Vault** installed? [Update Vault](QUICKSTART.md#update-an-existing-vault).
+
+## About this preview
 
 **Source 0.5.0 · Docker preview 0.7.0 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose

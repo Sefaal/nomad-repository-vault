@@ -1,9 +1,8 @@
 # Install Repository Vault
 
-**Already using Vault?** Please see [Update an existing Vault](QUICKSTART.md#update-an-existing-vault).
-You can skip the installation steps below.
+Already running **N.O.M.A.D.**? Follow the [Supply Depot quick start](QUICKSTART.md#first-installation).
 
-If you haven’t installed Vault yet, please see [First installation](QUICKSTART.md#first-installation).
+If Repository Vault is already installed, skip setup and [update Vault](QUICKSTART.md#update-an-existing-vault).
 
 The detailed instructions below cover custom storage, source builds and Compose.
 

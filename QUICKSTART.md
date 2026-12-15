@@ -1,5 +1,105 @@
 # Repository Vault on N.O.M.A.D.
 
+## First installation
+
+Use this guide to add Vault to a running N.O.M.A.D. server.
+If you haven’t installed N.O.M.A.D. yet, please see the
+[official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme) first.
+If Vault is already installed, [skip to updates](#update-an-existing-vault).
+
+### 1. Check what you need
+
+- A Linux AMD64 server with internet access, standard Docker permissions
+  and the usual N.O.M.A.D. storage folder. For a separate drive or a custom
+  setup, please see [Prepare persistent storage](INSTALL.md#2-prepare-persistent-storage).
+- The server’s stable local IPv4 address and an unused port, usually `8600`.
+  Keep Vault on a trusted private network. Never forward its port to the internet.
+- A server login with administrator access and a secure way to open Supply
+  Depot. If you normally use plain HTTP, see [Open Supply Depot securely](#open-supply-depot-securely)
+  before entering any setup code.
+
+You can use the same disk as N.O.M.A.D. The defaults allow Vault 10 GB and
+keep 20 GB free. The quick start checks for 32 GB free to leave some extra room.
+You don’t need a GitHub account or a source download.
+
+### 2. Prepare a private folder once
+
+Open a terminal on the server or connect to it over SSH. Paste this block
+there. It creates a private folder and stops if the folder already exists.
+
+```sh
+(
+  set -e
+  base=/opt/project-nomad/storage
+  folder="$base/repository-vault"
+  test "$(uname -m)" = x86_64
+  test -d "$base"
+  test "$(df -B1 --output=avail "$base" | tail -1)" -ge 32000000000
+  sudo mkdir -m 700 "$folder"
+  sudo chown 10001:10001 "$folder"
+  echo "Folder ready"
+)
+```
+
+Continue only if you see **Folder ready**. Otherwise check [host and storage](INSTALL.md#1-check-the-host).
+Keep existing folders intact.
+
+### 3. Fill in Supply Depot
+
+Use a protected N.O.M.A.D. admin session over HTTPS or an SSH tunnel.
+Choose **Supply Depot → Add Custom App**. Keep the defaults for other fields.
+
+| Field | Enter |
+|---|---|
+| Docker Image | `ghcr.io/sefaal/repository-vault:preview` |
+| Display Name | Repository Vault |
+| Container port → Host port | `8080` → `8600` or another unused port from 8600 upwards |
+| Host path → Container path | `/opt/project-nomad/storage/repository-vault` → `/data` |
+
+Select **Add Variable** twice. Enter one line per field and replace the text
+after each equals sign before installing.
+
+- `VAULT_SETUP_CODE=` followed by 32 random letters and digits from your password manager.
+- `VAULT_TLS_IP=` followed by your server's stable local IPv4 address, without a port.
+
+Click **Install**. Wait for Vault to show **Running**.
+
+### 4. Verify and sign in
+
+1. In **Manage → Logs**, find **Vault certificate SHA-256**.
+2. Open `https://SERVER-IP:8600` in your browser using your server address
+   and chosen port. Use HTTPS even if the Open button starts with HTTP.
+3. Before entering credentials, compare the browser certificate's SHA-256
+   fingerprint with the log. Trust it for this site only if they match.
+   If you cannot inspect the certificate, [pause here](INSTALL.md#5-verify-https-and-set-the-administrator-password).
+4. Sign in as `admin` using the setup code. Set a different password of
+   16–128 printable ASCII characters. Save it and choose **Shared** storage.
+   Leave optional features off for now. Remove the setup variable at the
+   next container recreation while keeping the same storage mount.
+
+### 5. Test your first repository
+
+Bookmark the HTTPS address. Try adding `https://github.com/octocat/Hello-World`.
+Restart just Vault and confirm the repository and login still work.
+
+## Open Supply Depot securely
+
+If you already use trusted HTTPS for N.O.M.A.D., use that address.
+For the default HTTP dashboard on port 8080, you can use an SSH tunnel
+if SSH is enabled. On your own computer, open Terminal or PowerShell.
+Replace USER and SERVER-IP with your server login name and local address.
+
+```sh
+ssh -N -L 127.0.0.1:18080:127.0.0.1:8080 USER@SERVER-IP
+```
+
+Verify the server’s SSH fingerprint before accepting a new connection.
+Sign in and leave the window open. A blank terminal is normal. Open
+[the protected dashboard](http://127.0.0.1:18080) on the same computer.
+The tunnel protects the dashboard. Use the server’s actual local address
+for Vault’s certificate and HTTPS bookmark. Close the tunnel with Ctrl+C
+when you finish.
+
 ## Update an existing Vault
 
 If you haven’t installed Vault yet, please see [First installation](#first-installation).
@@ -35,70 +135,3 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 In **Manage → Edit**, change only **Docker Image** to
 `ghcr.io/sefaal/repository-vault:0.7.0-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
-
-## First installation
-
-For a Linux AMD64 server using the standard N.O.M.A.D. storage folder and
-standard Docker permissions. You can use your existing disk. No GitHub account,
-source download, extra drive or AI setup is required. For a dedicated disk,
-nonstandard permissions or Docker Compose, use the [full guide](INSTALL.md).
-
-### 1. Prepare a private folder once
-
-Use a trusted server terminal. Paste this block on the server. It checks for
-at least 32 GB free, creates one new folder and gives the Vault process access.
-It stops if the folder already exists.
-
-```sh
-(
-  set -e
-  base=/opt/project-nomad/storage
-  folder="$base/repository-vault"
-  test "$(uname -m)" = x86_64
-  test -d "$base"
-  test "$(df -B1 --output=avail "$base" | tail -1)" -ge 32000000000
-  sudo mkdir -m 700 "$folder"
-  sudo chown 10001:10001 "$folder"
-  echo "Folder ready"
-)
-```
-
-Continue only if you see **Folder ready**. Otherwise check [host and storage](INSTALL.md#1-check-the-host).
-Keep existing folders intact.
-
-### 2. Fill in Supply Depot
-
-Use a protected N.O.M.A.D. admin session over HTTPS or an SSH tunnel.
-Choose **Supply Depot → Add Custom App**. Keep the defaults for other fields.
-
-| Field | Enter |
-|---|---|
-| Docker Image | `ghcr.io/sefaal/repository-vault:preview` |
-| Display Name | Repository Vault |
-| Container port → Host port | `8080` → `8600` or another unused port from 8600 upwards |
-| Host path → Container path | `/opt/project-nomad/storage/repository-vault` → `/data` |
-
-Select **Add Variable** twice. Enter one line per field and replace the text
-after each equals sign before installing.
-
-- `VAULT_SETUP_CODE=` followed by 32 random letters and digits from your password manager.
-- `VAULT_TLS_IP=` followed by your server's stable local IPv4 address, without a port.
-
-Click **Install**. Keep this service on a trusted private network. Never
-forward the port to the internet. The initial limits are 10 GB for Vault and
-20 GB kept free. [Custom limits and firewall guidance](INSTALL.md#1-check-the-host).
-
-### 3. Verify and sign in
-
-1. In **Manage → Logs**, find **Vault certificate SHA-256**.
-2. Open `https://SERVER-IP:8600` in your browser using your server address
-   and chosen port. Use HTTPS even if the Open button starts with HTTP.
-3. Before entering credentials, compare the browser certificate's SHA-256
-   fingerprint with the log. Trust it for this site only if they match.
-   If you cannot inspect the certificate, [pause here](INSTALL.md#5-verify-https-and-set-the-administrator-password).
-4. Sign in as `admin` using the setup code. Set a different password of
-   16–128 printable ASCII characters. Save it and choose **Shared** storage.
-   Leave optional features off for now. Remove the setup variable at the
-   next container recreation while keeping the same storage mount.
-5. Bookmark the HTTPS address. Try adding `https://github.com/octocat/Hello-World`.
-   Restart just Vault and confirm the repository and login still work.
