@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.7.2-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.8.0-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -145,5 +145,5 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.7.2-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.8.0-preview`. Choose **Save & Recreate**.
 Return to step 3 above.

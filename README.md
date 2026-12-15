@@ -19,7 +19,7 @@ Already have **Repository Vault** installed? [Update Vault](QUICKSTART.md#update
 
 ## About this preview
 
-**Source 0.5.0 · Docker preview 0.7.2 · Linux AMD64 · Independent community project.**
+**Source 0.5.0 · Docker preview 0.8.0 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
 also works without N.O.M.A.D. This preview has no official catalog endorsement.
 
@@ -55,11 +55,20 @@ library. Read-only tokens grant access to a whole repository, including its
 history. Back up the data folder separately. An archive on the same disk is
 not a backup of the server.
 
-## Docker preview 0.7.2
+## Docker preview 0.8.0
 
 This is a testing release. There is no stable release yet. The quickstart
 uses the rolling preview. Choose the [fixed version](QUICKSTART.md#update-a-fixed-version)
 if you want to control when you change versions.
+
+This preview adds offline build status, nested Cargo and uv lockfile scans,
+and a local test report viewer. Confirmed deletion of an idle repository
+waits in the queue while another repository downloads.
+
+Choose **Clone** to work with Git, **Download recovery ZIP** to back up Git
+history, or **Offline build** to take source and cached dependencies to a
+separate computer. Review BUILD-OFFLINE.txt before running any preparation
+tools. A verified release download alone cannot establish offline build readiness.
 
 The rolling image includes in-page dependency progress and searchable
 release downloads. For existing projects, open **Offline build** and recheck
