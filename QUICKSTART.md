@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.12.0-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.12.1-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -143,7 +143,7 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.12.0-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.12.1-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
 ## Try file search and NOMAD
@@ -167,6 +167,8 @@ Uploads create new files. Confirm the new topics are working before removing an 
 4. Verify the answer under **Releases** in Vault. The highest saved numeric version is calculated separately for each tag family and filename pattern. Other tags are left unranked. Target references are exact name matches in the indexed branch. They do not establish device compatibility, installed versions or what is latest online.
 
 ## Optional AI notes
+
+**Why is Send to NOMAD grey?** Vault handles one AI operation at a time across all repositories. It checks local models or the configured remote connection and waits for active NOMAD indexing jobs. It pauses 15 seconds after success and 90 seconds after a failed request. Keep the review page open. When the button becomes available, review the document and click to send. Vault cannot see GPU use or unrelated chats.
 
 On **Review for NOMAD**, choose a chat model and check **Enhance knowledge documents with AI**. Changes save automatically for this repository. The global README summaries checkbox can stay off.
 
