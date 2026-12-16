@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.11.0-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.12.0-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -143,7 +143,7 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.11.0-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.12.0-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
 ## Try file search and NOMAD
@@ -155,15 +155,22 @@ Return to step 3 above.
 5. After review, check **Reviewed** beside the topic heading and choose **Send to NOMAD**. Repeat only for other topics you need. NOMAD may download an embedding model. Check for completion in its Knowledge Base before asking a question with knowledge retrieval enabled. Verify answers against the archived files.
 
 Sharing requires VAULT_NOMAD_URL. HTTP sends text unencrypted, so use a trusted network.
-The scan covers up to 4,000 paths. Each topic is limited to about 500 KiB. File counts and excerpt lengths are capped. Links follow the archived branch. Results can be incomplete.
+The scan covers up to 4,000 paths. Each document is limited to about 500 KiB. File counts and excerpt lengths are capped. Links follow the archived branch. Results can be incomplete.
 
 Uploads create new files. Confirm the new topics are working before removing an earlier combined document in NOMAD. Turning indexing off clears local file matches. Remove obsolete copies in NOMAD, including after deleting a repository from Vault.
+
+## Ask about saved versions
+
+1. After updating, open **Review for NOMAD** on an indexed repository. Review and send **Saved release files**, including any numbered parts. Vault reads the existing local inventory. You can skip downloading files again.
+2. For hardware questions, review and send **FAQs and troubleshooting** and **Documentation and usage** if available. Check any warnings against the original document.
+3. Confirm processing in NOMAD’s Knowledge Base. Disable older copies of the same topics before testing in a new chat. Ask “Which versions are saved locally for this product and platform? List the exact release tags and filenames.”
+4. Verify the answer under **Releases** in Vault. The highest saved numeric version is calculated separately for each tag family and filename pattern. Other tags are left unranked. Target references are exact name matches in the indexed branch. They do not establish device compatibility, installed versions or what is latest online.
 
 ## Optional AI notes
 
 On **Review for NOMAD**, choose a chat model and check **Enhance knowledge documents with AI**. Changes save automatically for this repository. The global README summaries checkbox can stay off.
 
-This is off by default. Enabling it sends up to 12,000 characters per changed topic to your configured NOMAD AI provider before manual review, including on future syncs. Only enable it for material you trust the provider to process.
+This is off by default. Enabling it sends up to 12,000 characters per changed topic (excluding saved release files) to your configured NOMAD AI provider before manual review, including on future syncs. Only enable it for material you trust the provider to process.
 
 Choose **Refresh status** after the worker has had time to run. Long topics use excerpts. Compare the labeled AI overview with the original material below it. If the model is offline, standard text remains available and Vault retries automatically. You still choose which documents to upload.
 
