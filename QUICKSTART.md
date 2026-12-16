@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.10.0-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.11.0-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -143,7 +143,7 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.10.0-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.11.0-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
 ## Try file search and NOMAD
@@ -151,9 +151,20 @@ Return to step 3 above.
 1. On a repository card, open **NOMAD AI indexing for knowledge base**. Check **Index files locally**. Changes save automatically. Already enabled? Vault rescans locally after upgrading. Refresh once queued work finishes.
 2. Search Vault for words in a filename or document. Follow the matching file link. Local indexing works offline and updates on sync.
 3. Optional browser step for NOMAD chat. Open Vault at the address other users can reach. Choose **Review for NOMAD**. Open the topic you want to share. Start with **Documentation and usage** for general questions, then try **FAQs and troubleshooting** or **Configuration and build targets**. Check the destination, links and text for secrets or misleading instructions. Only share trusted documents suitable for all knowledge-base users.
-4. If you agree, check the confirmation and choose **Send to NOMAD** for that topic. Repeat only for other topics you need. NOMAD may download an embedding model. Check for completion in its Knowledge Base before asking a question with knowledge retrieval enabled. Verify answers against the archived files.
+4. For an overview, see [Optional AI notes](#optional-ai-notes). Otherwise continue with the standard text.
+5. After review, check **Reviewed** beside the topic heading and choose **Send to NOMAD**. Repeat only for other topics you need. NOMAD may download an embedding model. Check for completion in its Knowledge Base before asking a question with knowledge retrieval enabled. Verify answers against the archived files.
 
 Sharing requires VAULT_NOMAD_URL. HTTP sends text unencrypted, so use a trusted network.
 The scan covers up to 4,000 paths. Each topic is limited to about 500 KiB. File counts and excerpt lengths are capped. Links follow the archived branch. Results can be incomplete.
 
 Uploads create new files. Confirm the new topics are working before removing an earlier combined document in NOMAD. Turning indexing off clears local file matches. Remove obsolete copies in NOMAD, including after deleting a repository from Vault.
+
+## Optional AI notes
+
+On **Review for NOMAD**, choose a chat model and check **Enhance knowledge documents with AI**. Changes save automatically for this repository. The global README summaries checkbox can stay off.
+
+This is off by default. Enabling it sends up to 12,000 characters per changed topic to your configured NOMAD AI provider before manual review, including on future syncs. Only enable it for material you trust the provider to process.
+
+Choose **Refresh status** after the worker has had time to run. Long topics use excerpts. Compare the labeled AI overview with the original material below it. If the model is offline, standard text remains available and Vault retries automatically. You still choose which documents to upload.
+
+Turning off enhancement clears local notes. Existing NOMAD uploads remain until you remove them there.
