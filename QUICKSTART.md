@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.8.0-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.9.0-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -129,9 +129,7 @@ If Vault asks you to set up a new account, **stop**. Check that the original
 drive is mounted and the original folder still maps to `/data`. If the Open
 button fails, please see [Troubleshooting](INSTALL.md#troubleshooting).
 
-**Try the new features.** Open a repository → **Offline build** → **Check
-dependencies** or **Recheck libraries**. Watch progress there. Expand **Saved
-release files** when available to search for firmware.
+[Try file search and NOMAD](#try-file-search-and-nomad) or open **Releases** to find prebuilt files.
 
 ### Back up before updating
 
@@ -145,5 +143,17 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.8.0-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.9.0-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
+
+## Try file search and NOMAD
+
+1. On a repository card, open **File search and NOMAD**. Check **Index files locally**, save and refresh after queued jobs finish.
+2. Search Vault for words in a filename or document. Follow the matching file link. Local indexing works offline and updates on sync.
+3. Optional browser step for NOMAD chat. Open Vault at the address other users can reach. Choose **Review for NOMAD**. Check the destination, links and text for secrets or misleading instructions. Only share trusted documents suitable for all knowledge-base users.
+4. If you agree, check the confirmation and choose **Send to NOMAD**. NOMAD may download an embedding model. Check for completion in its Knowledge Base before asking a question with knowledge retrieval enabled. Verify answers against the archived files.
+
+Sharing requires VAULT_NOMAD_URL. HTTP sends text unencrypted, so use a trusted network.
+The scan covers up to 4,000 paths and excerpts from up to 100 small documentation or configuration files. The reviewed document is limited to about 500 KiB. Links follow the archived branch. Results can be incomplete.
+
+Each new version needs a separate review and upload. Turning indexing off clears local file matches. Remove obsolete copies in NOMAD, including after deleting a repository from Vault.
