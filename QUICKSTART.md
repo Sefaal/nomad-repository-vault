@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.12.1-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.12.2-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -143,7 +143,7 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.12.1-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.12.2-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
 ## Try file search and NOMAD
@@ -177,3 +177,22 @@ This is off by default. Enabling it sends up to 12,000 characters per changed to
 Choose **Refresh status** after the worker has had time to run. Long topics use excerpts. Compare the labeled AI overview with the original material below it. If the model is offline, standard text remains available and Vault retries automatically. You still choose which documents to upload.
 
 Turning off enhancement clears local notes. Existing NOMAD uploads remain until you remove them there.
+
+## AI status
+
+When NOMAD is configured, the bottom-left indicator updates automatically while
+the page is visible. Hover over the label for more detail.
+
+| Status | Meaning |
+|---|---|
+| Checking | Vault is checking availability. |
+| Online | NOMAD reported that AI is available. |
+| Processing | Vault is using AI or sending a document. |
+| Indexing | NOMAD is processing knowledge documents. |
+| Cooldown | Vault is taking a short break between jobs. |
+| Paused | A request failed. Vault is waiting before trying again. |
+| Disconnected | NOMAD cannot reach the configured remote model server. |
+| Unavailable | Vault could not verify readiness. Check NOMAD and its local models. |
+
+The indicator tracks Vault activity and NOMAD indexing. It cannot measure GPU
+load or see unrelated chat requests. Reviewed uploads still require a click.
