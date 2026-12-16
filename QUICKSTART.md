@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.12.2-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.13.0-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -143,7 +143,7 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.12.2-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.13.0-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
 ## Try file search and NOMAD
@@ -172,9 +172,9 @@ Uploads create new files. Confirm the new topics are working before removing an 
 
 On **Review for NOMAD**, choose a chat model and check **Enhance knowledge documents with AI**. Changes save automatically for this repository. The global README summaries checkbox can stay off.
 
-This is off by default. Enabling it sends up to 12,000 characters per changed topic (excluding saved release files) to your configured NOMAD AI provider before manual review, including on future syncs. Only enable it for material you trust the provider to process.
+This is off by default. Enabling it sends all selected topic text in small sections (excluding saved release files) to your configured NOMAD AI provider before manual review, including on future syncs. Only enable it for material you trust the provider to process.
 
-Choose **Refresh status** after the worker has had time to run. Long topics use excerpts. Compare the labeled AI overview with the original material below it. If the model is offline, standard text remains available and Vault retries automatically. You still choose which documents to upload.
+Choose **Refresh status** after the worker has had time to run. The progress bars count completed sections. Compare the labeled AI overview with the original material below it. If the model is offline, standard text remains available and Vault retries automatically. You still choose which documents to upload.
 
 Turning off enhancement clears local notes. Existing NOMAD uploads remain until you remove them there.
 
@@ -196,3 +196,19 @@ the page is visible. Hover over the label for more detail.
 
 The indicator tracks Vault activity and NOMAD indexing. It cannot measure GPU
 load or see unrelated chat requests. Reviewed uploads still require a click.
+
+### Regenerate AI notes
+
+After upgrading from 0.12, previous notes stay available for unchanged topics.
+Select a model in **Review for NOMAD** and enable **Enhance knowledge documents
+with AI · full sections** to start fresh. This clears previous local notes and
+sends all selected text, including future changes, to your configured AI provider.
+Vault still limits which files and text it extracts. Large projects may take
+many requests. Release inventories use local filenames and tags without AI.
+
+Choose **Refresh status** to update progress and see the model and generation
+time. **Retry unfinished sections** keeps completed work. **Regenerate AI notes**
+clears one topic. **Regenerate all AI notes** starts the entire repository over.
+These actions leave archived files and NOMAD copies intact. Check the sources
+before sending. A changed upload creates another copy. Check the new copy in
+NOMAD before removing an older one.

@@ -19,7 +19,7 @@ Already have **Repository Vault** installed? [Update Vault](QUICKSTART.md#update
 
 ## About this preview
 
-**Source 0.5.0 · Docker preview 0.12.2 · Linux AMD64 · Independent community project.**
+**Source 0.5.0 · Docker preview 0.13.0 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
 also works without N.O.M.A.D. This preview has no official catalog endorsement.
 
@@ -55,7 +55,9 @@ library. Read-only tokens grant access to a whole repository, including its
 history. Back up the data folder separately. An archive on the same disk is
 not a backup of the server.
 
-## Docker preview 0.12.2
+## Docker preview 0.13.0
+
+[Regenerate AI notes](QUICKSTART.md#regenerate-ai-notes) for a topic or repository, retry unfinished sections, and check progress. Existing users must opt in to full sections. Orange arrows highlight expandable sections and dropdowns.
 
 This is a testing release. There is no stable release yet. The quickstart
 uses the rolling preview. Choose the [fixed version](QUICKSTART.md#update-a-fixed-version)
