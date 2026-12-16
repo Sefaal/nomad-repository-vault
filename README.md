@@ -19,7 +19,7 @@ Already have **Repository Vault** installed? [Update Vault](QUICKSTART.md#update
 
 ## About this preview
 
-**Source 0.5.0 · Docker preview 0.9.0 · Linux AMD64 · Independent community project.**
+**Source 0.5.0 · Docker preview 0.10.0 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
 also works without N.O.M.A.D. This preview has no official catalog endorsement.
 
@@ -55,12 +55,13 @@ library. Read-only tokens grant access to a whole repository, including its
 history. Back up the data folder separately. An archive on the same disk is
 not a backup of the server.
 
-## Docker preview 0.9.0
+## Docker preview 0.10.0
 
 This is a testing release. There is no stable release yet. The quickstart
 uses the rolling preview. Choose the [fixed version](QUICKSTART.md#update-a-fixed-version)
 if you want to control when you change versions.
 
+- Choose which topics to share with NOMAD. Vault separates guides, FAQs, build configurations, dependencies, saved releases and folder structure when available.
 - Search filenames and documentation locally. [Review a document for NOMAD](QUICKSTART.md#try-file-search-and-nomad) before sharing it with the assistant.
 - Open **Releases** for prebuilt files. Choose whether to download on sync and keep two versions per release family.
 - Under **Offline build**, choose individual targets or projects, then save before downloading. Prepare trusted code on a separate computer. The first preparation may require internet access. Review your choices after a source update.
