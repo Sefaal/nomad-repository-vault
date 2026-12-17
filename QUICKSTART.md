@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.14.4-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.14.5-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -143,7 +143,7 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.14.4-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.14.5-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
 ## Connect Vault to NOMAD
@@ -215,10 +215,12 @@ Vault still limits which files and text it extracts. Large projects may take
 many requests. Release inventories use local filenames and tags without AI.
 
 Choose **Refresh status** for an immediate check of the model and generation
-time. **Retry unfinished sections** keeps completed work. **Regenerate AI notes**
+time. **Resume AI notes** keeps completed work. **Regenerate AI notes**
 clears one topic. **Regenerate all AI notes** starts the entire repository over.
 These actions leave archived files and NOMAD copies intact. Check the sources
 before sending. A changed upload creates another copy. Check the new copy in
 NOMAD before removing an older one.
 
 For Knowledge Base uploads, see [Sending topics to NOMAD](README.md#sending-topics-to-the-nomad-knowledge-base). One approval queues the files in a topic.
+
+[Recover missing files and resume AI notes](README.md#recover-incomplete-notes-or-missing-files)

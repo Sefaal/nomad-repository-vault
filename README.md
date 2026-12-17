@@ -8,14 +8,14 @@ Keep public Git projects on your N.O.M.A.D. server. When the internet goes down,
 
 Already running Project N.O.M.A.D.? Start with the installation link above. You can use the same drive. If you still need N.O.M.A.D., follow its [official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
 
-**Docker preview 0.14.4 · Linux AMD64 · Independent community project**
+**Docker preview 0.14.5 · Linux AMD64 · Independent community project**
 
 This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
 
 | Choose your installation | What to use |
 |---|---|
 | Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
-| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.14.4-preview` |
+| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.14.5-preview` |
 | Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
 
 [First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
@@ -114,11 +114,21 @@ For the last three options, [configure the NOMAD connection](QUICKSTART.md#conne
 **33% submitted** means NOMAD accepted one of three files. A separate current-file percentage appears when NOMAD reports matching indexing activity. AI notes count completed sections. Check final indexing in **NOMAD → Knowledge Base** before asking questions.
 
 - **Cancel indexing** stops remaining Vault submissions for that topic. An upload already underway may finish. Other topics and previously accepted files are unaffected.
-- **Retry unfinished sections** keeps completed AI work. **Regenerate AI notes** starts one topic over. **Regenerate all AI notes** starts the repository over. [See the recovery steps](QUICKSTART.md#regenerate-ai-notes).
+- **Resume AI notes** keeps completed AI work. **Regenerate AI notes** starts one topic over. **Regenerate all AI notes** starts the repository over. [See the recovery steps](QUICKSTART.md#regenerate-ai-notes).
 - Changed documents require fresh approval. Vault skips unchanged files previously accepted at that destination. Older copies can retain their earlier revision or collection name. Check NOMAD before retrying an unconfirmed upload. Manage obsolete copies there, even if you disable local indexing or delete the project.
 - The [AI indicator](QUICKSTART.md#ai-status) shows processing, indexing, cooldown or connectivity issues. Vault pauses briefly between successful topics and waits longer after failures. It cannot see every other application using the model.
 
 **Answer quality varies** with the chosen model, context window and passages NOMAD retrieves. Try asking for an exact identifier, release filename or section heading and a quote. Verify the answer against the archived source, especially for safety instructions. See [example questions](QUICKSTART.md#ask-about-saved-versions).
+
+
+### Recover incomplete notes or missing files
+
+1. Open **Review for NOMAD**. If a topic stops partway through generating AI notes, choose **Resume AI notes** on its card. Completed sections stay saved. Regeneration starts over.
+2. Leave the page visible. Vault checks NOMAD about every 30 seconds. **Submitted** counts accepted uploads. **Indexed in NOMAD** counts matching filenames for this revision that NOMAD reports as indexed, including inactive files. Only active files are available to chat. Older copies can make a collection total differ.
+3. Expand **Check individual files**. Wait for processing jobs. For a failed or inactive file, check Knowledge Base directly. If status is unavailable, verify the NOMAD connection. An empty response or a topic with no matching receipts cannot establish which files are missing.
+4. Once submission finishes, Vault can offer **Retry missing files** after two checks find the same files absent. Check the list in NOMAD before confirming, especially if you deliberately deleted anything. Vault checks again before queuing. If a file reappears, review the updated list. Retries are manual and never delete files in NOMAD.
+
+![One of three submitted files missing after two NOMAD checks, with confirmation required before retry](docs/images/recovery.png)
 
 ## Storage, backups and removal
 
