@@ -19,7 +19,7 @@ Already have **Repository Vault** installed? [Update Vault](QUICKSTART.md#update
 
 ## About this preview
 
-**Source 0.5.0 · Docker preview 0.14.2 · Linux AMD64 · Independent community project.**
+**Source 0.5.0 · Docker preview 0.14.3 · Linux AMD64 · Independent community project.**
 Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
 also works without N.O.M.A.D. This preview has no official catalog endorsement.
 
@@ -55,7 +55,7 @@ library. Read-only tokens grant access to a whole repository, including its
 history. Back up the data folder separately. An archive on the same disk is
 not a backup of the server.
 
-## Docker preview 0.14.2
+## Docker preview 0.14.3
 
 [Regenerate AI notes](QUICKSTART.md#regenerate-ai-notes) for a topic or repository, retry unfinished sections, and check progress. Existing users must opt in to full sections. Orange arrows highlight expandable sections and dropdowns.
 
@@ -107,10 +107,11 @@ addresses and identifiers. Never attach the data folder or an environment
 dump. Report suspected vulnerabilities privately to the maintainer.
 ### Sending topics to the NOMAD Knowledge Base
 
-Review one topic and select **Send to NOMAD** once. Vault sends smaller files one at a time under a lowercase collection such as `repository vault - project-abcdef - faq`. The short ID distinguishes repositories with the same name. Markdown questions and headings guide the split. Long sections can span multiple files. AI notes are separate from source excerpts.
+Review one topic and select **Send to NOMAD** once. Vault sends smaller files one at a time under a lowercase collection such as `rv - project-abcdef - faq`. The short ID distinguishes repositories with the same name. Markdown questions and headings guide the split. Long sections can span multiple files. AI notes are separate from source excerpts.
+Existing files keep their previous collection. Vault skips previously accepted files. Review any unfinished topics again after upgrading from the longer collection names.
 
 The counter tracks files accepted by NOMAD. Check indexing in NOMAD before testing questions. Vault skips unchanged files already submitted to that destination, so those files retain their original revision. Cancel stops waiting files. After an interruption, review again and check NOMAD for an unconfirmed file before retrying. Old copies stay in NOMAD until you manage them there. After upgrading, review and send a topic again to use the new format.
 
 No larger context window or new model is required. AI notes and answer quality vary with the model, its context window and the passages NOMAD retrieves. Check exact identifiers, quotes and safety warnings against the archived source.
 
-Preview 0.14.2 tracks submitted files separately from AI sections. Vault works through one topic at a time, with a two-second break between successful topics. Each section or file can proceed as soon as NOMAD is ready. Repeated errors trigger longer waits. Indexing or an unavailable model can extend the wait.
+Preview 0.14.3 tracks submitted files separately from AI sections. Vault works through one topic at a time, with a two-second break between successful topics. Each section or file can proceed as soon as NOMAD is ready. Repeated errors trigger longer waits. Indexing or an unavailable model can extend the wait.
