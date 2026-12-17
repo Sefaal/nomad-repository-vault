@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.14.0-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.14.2-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -143,7 +143,7 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.14.0-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.14.2-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
 ## Try file search and NOMAD
@@ -189,7 +189,7 @@ the page is visible. Hover over the label for more detail.
 | Online | NOMAD reported that AI is available. |
 | Processing | Vault is using AI or sending a document. |
 | Indexing | NOMAD is processing knowledge documents. |
-| Cooldown | Vault is taking a short break between jobs. |
+| Cooldown | Vault pauses two seconds after a topic finishes. It checks availability between files. |
 | Paused | A request failed. Vault is waiting before trying again. |
 | Disconnected | NOMAD cannot reach the configured remote model server. |
 | Unavailable | Vault could not verify readiness. Check NOMAD and its local models. |
