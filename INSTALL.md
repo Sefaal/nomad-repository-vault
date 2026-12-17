@@ -72,7 +72,7 @@ Never mount a whole drive, a Docker socket or other applications' data.
 
 **Published preview.** Enter `ghcr.io/sefaal/repository-vault:preview` in
 Supply Depot to follow approved preview updates. The numbered tag
-`ghcr.io/sefaal/repository-vault:0.13.1-preview` keeps this version until you change it. No registry login is required for these images.
+`ghcr.io/sefaal/repository-vault:0.14.0-preview` keeps this version until you change it. No registry login is required for these images.
 
 **Build from source.** For 0.5.0 with Clone Assistant, download this source
 tree to the server. From the directory containing Dockerfile, run the following
