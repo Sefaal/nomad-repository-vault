@@ -1,5 +1,7 @@
 # Using the offline library
 
+For the Docker preview, see [offline builds](README.md#prepare-an-offline-build), [release downloads](README.md#manage-release-files) and [local indexing](README.md#search-and-ai). The npm details below describe the original source version.
+
 **Add repository** queues one initial download. Automatic updates start off,
 including when migrating older entries. To enable them for a particular
 repository, expand the schedule, select Automatic updates, set 1–720 hours
@@ -10,7 +12,7 @@ Refresh the list after a job finishes.
   It contacts the source without downloading its files. A changed branch,
   deleted tag or force-push counts. The timestamp indicates when Vault last
   observed the state. A failed check leaves the archive usable.
-- **Check all** queues checks for all available repositories, including entries
+- **Check all for updates** queues checks for all available repositories, including entries
   outside the search results. **Update now** takes a fresh snapshot. Scheduled
   checks skip unchanged repositories.
 - Search is offline SQLite full-text prefix matching on URLs and up to 65,536
@@ -25,12 +27,12 @@ Refresh the list after a job finishes.
   and the Vault password at the prompt, never in the URL. Clones include
   current branches and tags. Vault checks out main, then master, then the
   first branch by name when available. Switch branches if needed. The read-only
-  Git endpoint does not accept pushes. For older snapshots use **Download ZIP**
+  Git endpoint does not accept pushes. For older snapshots use **Download recovery ZIP**
   and RESTORE.md. Never share administrator credentials with other users.
 
 ## What can I compile offline?
 
-The **Offline build** tab inventories common build files across the selected
+The **Offline builds** tab inventories common build files across the selected
 tree. It cannot infer every compiler, OS library, SDK or runtime requirement.
 
 For a root package-lock.json v2/v3 on the preferred branch, sync also attempts
@@ -54,7 +56,7 @@ commits, alternate branches and platform-specific toolchains need separate
 capture and validation. Run untrusted builds only in a separate isolated
 environment, never on the N.O.M.A.D. server.
 
-## Live downloads (0.4.2 preview)
+## Live downloads
 Keep the library open to follow a queued repository. Each bar measures its
 current stage using Git object or npm package counts. A moving bar without
 numbers means the stage has no known total. Saving, dependency capture and

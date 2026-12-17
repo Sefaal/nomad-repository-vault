@@ -1,10 +1,10 @@
 # Clone a repository from Vault
 
-Cloning creates a working Git copy on another computer. Download ZIP creates a
+Cloning creates a working Git copy on another computer. Download recovery ZIP creates a
 [recovery archive](RESTORE.md) that includes older snapshots. Neither action
 changes the repository on the original Git host.
 
-## Clone Assistant (0.5.0 preview)
+## Clone Assistant
 
 Start with a successful archive. Use Git on a computer that can reach Vault
 over your local network. Run `git --version` in Terminal or PowerShell.

@@ -2,94 +2,141 @@
 
 # Repository Vault
 
-Save public Git repositories on your N.O.M.A.D. server so you can browse
-and clone them when the internet is down.
+Keep public Git projects on your N.O.M.A.D. server. When the internet goes down, you can still read documentation, browse saved code, clone a repository over your local network and download the release files you saved.
 
-## Already running N.O.M.A.D.?
+**[Install through Supply Depot](QUICKSTART.md#first-installation)** · **[Update an existing Vault](QUICKSTART.md#update-an-existing-vault)** · [Troubleshooting](INSTALL.md#troubleshooting)
 
-**[Install Repository Vault through Supply Depot](QUICKSTART.md#first-installation)**
+Already running Project N.O.M.A.D.? Start with the installation link above. You can use the same drive. If you still need N.O.M.A.D., follow its [official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
 
-You’ll prepare a folder on your server, add Vault as a custom app, then
-verify the secure connection and sign in. You can use your existing disk.
+**Docker preview 0.14.4 · Linux AMD64 · Independent community project**
 
-If you haven’t installed N.O.M.A.D. yet, start with the
-[Project N.O.M.A.D. installation guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
+This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
 
-Already have **Repository Vault** installed? [Update Vault](QUICKSTART.md#update-an-existing-vault).
+| Choose your installation | What to use |
+|---|---|
+| Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
+| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.14.4-preview` |
+| Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
 
-## About this preview
+[First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
 
-**Source 0.5.0 · Docker preview 0.14.4 · Linux AMD64 · Independent community project.**
-Designed for Project N.O.M.A.D. Supply Depot as a custom app. Docker Compose
-also works without N.O.M.A.D. This preview has no official catalog endorsement.
+## Save your first repository
 
-[Advanced installation](INSTALL.md) · [Clone securely](CLONING.md) · [Library and offline builds](LIBRARY.md) · [Restore a ZIP](RESTORE.md) · [Companion API](READER.md)
+1. Follow the [setup steps in order](QUICKSTART.md#first-installation). Prepare the private folder, map it to `/data`, and verify the HTTPS certificate against the fingerprint in the container logs. Sign in as `admin` with the setup code and choose a new password. Bookmark `https://SERVER-IP:8600` using your server address and chosen port.
+2. Under **Add a public repository**, paste a project URL such as `https://github.com/octocat/Hello-World`. Vault accepts public HTTPS repositories on GitHub, GitLab and Codeberg. Use the project page, without a file path, credentials or query string. An organization page alone will not work.
+3. Leave **Automatic updates** off for a one-time download. For projects with large GitHub releases, clear **Download GitHub releases on sync** if you only need source and dependencies. Select **Add repository**.
+4. Wait for **Last successful sync**. Open the project name and look for **Files**, **Commits**, **Releases** and **Offline builds**. Switch branches or tags to inspect a specific version.
 
-## What you can do
+![Add a public repository with a 24-hour interval, automatic updates off and both release options enabled](docs/images/add.png)
 
-- Add individual public repositories from GitHub, GitLab and Codeberg. Follow
-  download progress, check for changes manually or opt into scheduled updates.
-  Vault suggests an interval based on archived commit dates.
-- Search repository names and READMEs locally. Browse files, branches, tags,
-  recent commits and common build manifests without contacting the host.
-- Clone the current branches and tags with a revocable, expiring read-only
-  token. Keep the administrator password on the server operator's side.
-- Preserve earlier snapshots across upstream rewrites. Export a recovery ZIP
-  containing a Git bundle, checksum manifest and restoration instructions.
-- Set a storage budget and free-space reserve on a shared or dedicated disk.
-  AI summaries, reader API access and automatic updates are optional.
+*Screenshots use sample projects and disposable data. Your projects and counts will differ.*
 
-## What to prepare before going offline
+Git progress measures one stage. After it reaches 100%, Vault can still be checking dependencies, saving releases or indexing files. Keep the page visible for live updates or choose **Refresh status**.
 
-The first download and upstream updates need internet access. Archive the
-projects you want, then test a clone with internet access disconnected while
-keeping your LAN up. Keep an offline copy of Git and any needed build tools.
+## Read the repository card
 
-Vault archives advertised Git history. It does not mirror issues, all hosted
-release downloads, Git LFS payloads, submodule repositories or every build
-dependency. The Docker preview caches selected npm, Arduino, Python and Rust packages. A successful sync does
-not guarantee an offline build. Treat downloaded code as untrusted.
+![A saved project with local indexing enabled, a successful Git sync and an offline dependency scan still pending](docs/images/library.png)
 
-Keep Vault on a trusted private network. A single administrator controls the
-library. Read-only tokens grant access to a whole repository, including its
-history. Back up the data folder separately. An archive on the same disk is
-not a backup of the server.
+In this example **Up to date** refers to Git. **Ready** means local search is available. **Scan needed** means the project still needs a dependency check. All three can be true at once.
 
-## Docker preview 0.14.4
+- **Check for updates** compares remote references without fetching project contents. **Check all for updates** includes projects outside your search results. **Update now** requests a fresh sync.
+- Expand the orange arrow beside the schedule, select **Automatic updates**, choose 1–720 hours and **Save schedule**. The suggestion uses [90 days of archived commit activity](LIBRARY.md#choosing-an-update-interval). Scheduled checks skip unchanged Git archives. Turning the schedule off leaves work already underway alone.
+- A queued job waits behind earlier work. If a check fails, look at the last successful sync before relying on the saved copy. Repository schedules are separate from [updating the Vault application](QUICKSTART.md#update-an-existing-vault).
 
-[Regenerate AI notes](QUICKSTART.md#regenerate-ai-notes) for a topic or repository, retry unfinished sections, and check progress. Existing users must opt in to full sections. Orange arrows highlight expandable sections and dropdowns.
+## Choose a download
 
-This is a testing release. There is no stable release yet. The quickstart
-uses the rolling preview. Choose the [fixed version](QUICKSTART.md#update-a-fixed-version)
-if you want to control when you change versions.
+| Your goal | Choose | What to keep |
+|---|---|---|
+| Edit code and pull later changes | Open the project and choose **Clone** | A working Git copy of current branches and tags. Vault is read-only. |
+| Recover Git history, including older snapshots | **Download recovery ZIP** | The Git bundle, checksum manifest and [restore instructions](RESTORE.md). |
+| Use a prebuilt program or firmware | **Releases** | The exact file for your device, platform and version, plus any installation tools. |
+| Compile or customize code | **Offline builds** | The source package, cached dependencies, build guide and any prepared toolchains. |
+| Use a supported npm cache separately | **npm package ZIP** when available | The package archive, matching source revision and compatible Node.js and npm. |
 
-- With NOMAD configured, see [AI status](QUICKSTART.md#ai-status) at the bottom left and the running version at the bottom right.
-- **Send to NOMAD** queues approved documents even when AI is busy. You can cancel waiting submissions. Progress updates in place and completed sections survive interruptions.
-- [Ask about saved versions](QUICKSTART.md#ask-about-saved-versions). Each release record includes the project, exact filename and tag. Complete rows in supported Markdown tables repeat their column labels.
-- [Optional AI notes](QUICKSTART.md#optional-ai-notes) use a model you select per repository. Standard extraction works offline. Review and send controls stay above each scrollable document.
-- Choose which topics to share with NOMAD. Vault separates guides, FAQs, build configurations, dependencies, saved releases and folder structure when available.
-- Search filenames and documentation locally. [Review a document for NOMAD](QUICKSTART.md#try-file-search-and-nomad) before sharing it with the assistant.
-- Open **Releases** for prebuilt files. Choose whether to download on sync and keep two versions per release family.
-- Under **Offline build**, choose individual targets or projects, then save before downloading. Prepare trusted code on a separate computer. The first preparation may require internet access. Review your choices after a source update.
+**For a secure clone**, use the built-in [Clone Assistant](CLONING.md). Verify the fingerprint, download the public certificate and create a read-only token for 1, 7, 30 or 90 days. Copy the command for the receiving computer. At Git’s password prompt use the token. Give each person a separate token and revoke it when access ends. A token covers the repository’s history. Keep the administrator password private.
 
-Choose **Clone** to work with Git, **Download recovery ZIP** to back up Git
-history, or **Offline build** to take source and cached dependencies to a
-separate computer. Review BUILD-OFFLINE.txt before running any preparation
-tools. A verified release download alone cannot establish offline build readiness.
+**For a companion application**, the optional [read-only API](READER.md) needs a separate reader token and explicit sharing on each repository. The shared token grants access to committed files across all snapshots of every shared project.
 
-The rolling image includes in-page dependency progress and searchable
-release downloads. Rechecking libraries is separate from checking releases. The first six GitHub release results are checked
-for stable releases with archived tags and SHA-256 digests. Each pass allows
-up to 128 MiB of new release files. Batches resume automatically. If paused, check the reason and choose **Resume releases**.
-A checksum alone cannot establish hardware compatibility.
+Vault archives Git history and selected supporting files. Issues, Git LFS payloads, submodule repositories and every upstream release are outside that guarantee. Save any required external material separately.
 
-The Docker image includes newer features than the 0.5.0 source here.
-Use the image for this preview. Back up the full data folder before updating.
-A local catalog checkpoint before schema changes cannot recover a failed disk.
+## Manage release files
+
+In **Releases**, search saved files by name or version. Under **Release settings**, choose whether to download on sync and whether to keep two versions per family. Both start enabled for new repositories. Disabling downloads leaves saved files in place. You can still request a manual download.
+
+Vault checks the first six GitHub release results for eligible stable releases with archived tags and SHA-256 checksums. Each pass can download up to 128 MiB. Larger individual files are unsupported. If a batch pauses, check storage and the reported reason before choosing **Resume releases**. Rechecking libraries is a separate action.
+
+Cleanup removes an older version only after both newer versions in its family pass the required checks. Allow space for the replacements. Save older files you need elsewhere before updating. This rule applies only to release assets. A verified checksum confirms file integrity. Check device compatibility separately.
+
+## Prepare an offline build
+
+Skip this step if a saved release already meets your needs. Vault never compiles archived code on the N.O.M.A.D. server.
+
+1. Open **Offline builds**. Review detected build files, missing inputs and cached packages. Use **Check dependencies** or **Recheck libraries** when offered. Vault can cache supported npm lockfile packages, Arduino libraries, PyPI archives pinned in `uv.lock` and checksummed Rust crates. External Git libraries, SDKs, system packages, compilers and indirect dependencies may still need internet access.
+2. Expand **Choose offline builds** when available. Search for projects or targets, tick the ones you want and select **Save build choices**. **Select visible** adds current matches. **Clear all** also clears hidden choices. Save again after changing revisions. Fewer choices reduce preparation work, though shared files can keep the ZIP large.
+
+![Three detected build options with only tools/requirements.txt selected and saved for this revision](docs/images/builds.png)
+
+3. Choose **Download offline build package**. Extract it into a fresh folder on a separate development computer. Read `BUILD-OFFLINE.txt`, verify the checksums and review the source and scripts. Only run trusted code. The first preparation may require Python 3, Docker, internet access and several GB per target.
+4. Follow the package guide for your project. Supported helpers cover selected PlatformIO, Go, Python, npm and Rust projects. Test again with networking disabled. Keep the prepared folder, toolchains, output and any flashing tools.
+5. Under **View offline test results**, open the resulting `report.json` in your browser. Vault compares the revision locally without uploading the report. A pass covers only the target and environment tested.
+
+| Build status | Next step |
+|---|---|
+| Scan needed | Run the dependency check. |
+| Source only | Identify the project’s build instructions and tools manually. |
+| Incomplete | Inspect the missing items and retry supported downloads. Some may be specific to other platforms. |
+| Preparation required | Prepare and test the selected project on your development computer. |
+
+Zero outstanding Arduino ZIPs covers matched libraries only. A complete release download says nothing about whether the source compiles offline.
+
+## Search and AI
+
+You can use the archive without an AI model. Choose the level of sharing you need.
+
+| Feature | Where to enable it | What it does |
+|---|---|---|
+| Basic search | Library search box | Searches saved URLs and README text locally. |
+| File search | Repository card → **NOMAD AI indexing for knowledge base** → **Index files locally** | Saves automatically and refreshes on sync. Searches up to 4,000 paths and selected excerpts locally. |
+| Categories and summaries | **Settings → Generate categories and summaries** | Sends up to 6,000 README characters per project, including existing projects, to the configured AI provider. |
+| AI notes | **Review for NOMAD → Enhance knowledge documents with AI** | Uses the model chosen for that repository. Sends selected text in sections before manual review and on future syncs. Release inventories use saved filenames and tags. |
+| Knowledge Base | **Reviewed → Send to NOMAD** | Shares the approved topic with NOMAD for indexing and retrieval in chat. |
+
+For the last three options, [configure the NOMAD connection](QUICKSTART.md#connect-vault-to-nomad). The global summary model and per-repository notes model can differ. Use **Refresh models** to check for newly installed models. Standard excerpts work without AI notes.
+
+### Sending topics to the NOMAD Knowledge Base
+
+1. Enable local file search and wait for **Ready**. Open **Review for NOMAD** using a Vault address your readers can reach. Review the destination and expand **Review document** to check the text, source links and any AI notes for sensitive or inaccurate material.
+2. Choose documentation, FAQs, configuration and build targets, dependencies, saved releases or project structure as available. Tick **Reviewed** and choose **Send to NOMAD** once for each topic you want to share. NOMAD may download an embedding model.
+3. Vault splits topics into smaller files and sends them one at a time. You can close the page. Collection names such as `rv - project-aaaaaa - docs` include a short local repository ID to distinguish similar names.
+
+![Documentation and usage in progress with one of three files submitted and two remaining](docs/images/progress.png)
+
+**33% submitted** means NOMAD accepted one of three files. A separate current-file percentage appears when NOMAD reports matching indexing activity. AI notes count completed sections. Check final indexing in **NOMAD → Knowledge Base** before asking questions.
+
+- **Cancel indexing** stops remaining Vault submissions for that topic. An upload already underway may finish. Other topics and previously accepted files are unaffected.
+- **Retry unfinished sections** keeps completed AI work. **Regenerate AI notes** starts one topic over. **Regenerate all AI notes** starts the repository over. [See the recovery steps](QUICKSTART.md#regenerate-ai-notes).
+- Changed documents require fresh approval. Vault skips unchanged files previously accepted at that destination. Older copies can retain their earlier revision or collection name. Check NOMAD before retrying an unconfirmed upload. Manage obsolete copies there, even if you disable local indexing or delete the project.
+- The [AI indicator](QUICKSTART.md#ai-status) shows processing, indexing, cooldown or connectivity issues. Vault pauses briefly between successful topics and waits longer after failures. It cannot see every other application using the model.
+
+**Answer quality varies** with the chosen model, context window and passages NOMAD retrieves. Try asking for an exact identifier, release filename or section heading and a quote. Verify the answer against the archived source, especially for safety instructions. See [example questions](QUICKSTART.md#ask-about-saved-versions).
+
+## Storage, backups and removal
+
+In **Settings**, choose shared or dedicated storage and set a Vault limit, free-space reserve and warning threshold. Automatic mode calculates a budget when saved. These settings do not move files or partition the disk. Lowering a limit can pause writes. Check the mounted drive before increasing limits.
+
+**Before updating**, stop only Vault and [back up the entire folder mapped to `/data`](QUICKSTART.md#back-up-before-updating) to protected separate storage. Preserve permissions. It contains credentials and private keys. A recovery ZIP excludes settings, release assets and dependency caches. [Rollback instructions](INSTALL.md#updates-backups-and-removal).
+
+**Delete repo** asks for confirmation. It permanently removes the local archive, caches, releases, schedule, search entry and clone tokens. A confirmed deletion can wait behind another repository’s download. Wait for the selected project’s own work to finish. Upstream, independent clones, backups and NOMAD documents remain.
+
+## Before you disconnect
+
+- Restart Vault and confirm your login and projects persist. If setup reappears unexpectedly, stop and verify the original mount.
+- Keep your LAN connected while testing without internet. Browse a saved file, try a clone, open a release and test any builds you need.
+- Keep offline copies of Git, certificates, installation tools and verified backups. A remote AI provider also needs to remain reachable on the LAN.
 
 ## Development and feedback
 
-Use Python 3.12, Git, OpenSSL and a Linux Docker host. No pip packages are
+These commands test and package the 0.5.0 source in this repository. Use Python 3.12, Git, OpenSSL and a Linux Docker host. No pip packages are
 required. From the source directory run the following with disposable storage.
 
 ```sh
@@ -105,15 +152,3 @@ For a bug report include your version, platform, reproduction steps, expected
 result and redacted error text. Remove passwords, tokens, local paths, host
 addresses and identifiers. Never attach the data folder or an environment
 dump. Report suspected vulnerabilities privately to the maintainer.
-### Sending topics to the NOMAD Knowledge Base
-
-Review one topic and select **Send to NOMAD** once. Vault sends smaller files one at a time under a lowercase collection such as `rv - project-abcdef - faq`. The short ID distinguishes repositories with the same name. Markdown questions and headings guide the split. Long sections can span multiple files. AI notes are separate from source excerpts.
-Existing files keep their previous collection. Vault skips previously accepted files. Review any unfinished topics again after upgrading from the longer collection names.
-
-The counter tracks files accepted by NOMAD. Check indexing in NOMAD before testing questions. Vault skips unchanged files already submitted to that destination, so those files retain their original revision. Cancel stops waiting files. After an interruption, review again and check NOMAD for an unconfirmed file before retrying. Old copies stay in NOMAD until you manage them there. After upgrading, review and send a topic again to use the new format.
-
-The progress bar shows the percentage of files accepted by NOMAD. A separate current-file percentage appears when NOMAD reports active processing for a matching file. Check final indexing in Knowledge Base. **Cancel indexing** stops the remaining Vault submissions for that topic. A file already in flight can finish. Other topics and existing files are unaffected.
-
-No larger context window or new model is required. AI notes and answer quality vary with the model, its context window and the passages NOMAD retrieves. Check exact identifiers, quotes and safety warnings against the archived source.
-
-Preview 0.14.4 tracks submitted files separately from AI sections. Vault works through one topic at a time, with a two-second break between successful topics. Each section or file can proceed as soon as NOMAD is ready. Repeated errors trigger longer waits. Indexing or an unavailable model can extend the wait.

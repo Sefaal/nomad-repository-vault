@@ -214,7 +214,7 @@ privately. A repository recovery ZIP cannot restore server settings.
 | Clone fails | Follow the [clone troubleshooting steps](CLONING.md). |
 
 Optional AI summaries send README extracts to the configured N.O.M.A.D. provider.
-Only enable this after reviewing privacy and network requirements. Use
-VAULT_NOMAD_URL with a private LAN IPv4 HTTP origin and explicit port on a
-trusted network. The connection is unencrypted. Remote models may receive
+Only enable this after reviewing privacy and network requirements. Please
+use [the NOMAD connection instructions](QUICKSTART.md#connect-vault-to-nomad) on a
+trusted network. HTTP connections are unencrypted. Remote models may receive
 archive content. Read the [companion API guide](READER.md) before enabling sharing.

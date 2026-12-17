@@ -146,6 +146,14 @@ In **Manage → Edit**, change only **Docker Image** to
 `ghcr.io/sefaal/repository-vault:0.14.4-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
+## Connect Vault to NOMAD
+
+Skip this section for local search alone. For summaries, AI notes or Knowledge Base delivery, open [Supply Depot securely](#open-supply-depot-securely). During installation, choose **Add Variable** in step 3. For an existing installation, [back up first](#back-up-before-updating), then use **Manage → Edit** and preserve the existing volume, port and other settings.
+
+Add `VAULT_NOMAD_URL=http://SERVER-IP:8080`. Replace SERVER-IP with the private IPv4 address of the NOMAD dashboard and use its actual port. Use the address reachable from the Vault container. Leave off paths such as `/api`. If NOMAD uses a remote model, still enter the dashboard address. NOMAD handles the connection to the model computer.
+
+HTTP sends repository text unencrypted. Only use it on a trusted private network. The Docker preview also accepts HTTPS with a trusted certificate for the private IP and an explicit port. Save and recreate the container if editing. Verify the footer status and open **Settings → Refresh models**. Selecting a model for summaries is optional.
+
 ## Try file search and NOMAD
 
 1. On a repository card, open **NOMAD AI indexing for knowledge base**. Check **Index files locally**. Changes save automatically. Already enabled? Vault rescans locally after upgrading. Refresh once queued work finishes.
@@ -168,13 +176,13 @@ Uploads create new files. Confirm the new topics are working before removing an 
 
 ## Optional AI notes
 
-**Send to NOMAD** adds a reviewed document to the Vault queue. Close the page if you like. Vault waits for AI availability and sends one at a time. You can cancel before an upload starts. Changed documents need fresh approval. Submitted means NOMAD accepted the upload. Check the Knowledge Base for indexing results. If an upload is unconfirmed, check that the file is missing before authorizing another attempt.
+**Send to NOMAD** adds a reviewed document to the Vault queue. Close the page if you like. Vault waits for AI availability and sends one at a time. Cancel indexing stops the remaining files in that topic. Any file already sent may finish. Changed documents need fresh approval. Submitted means NOMAD accepted the upload. Check the Knowledge Base for indexing results. If an upload is unconfirmed, check that the file is missing before authorizing another attempt.
 
 On **Review for NOMAD**, choose a chat model and check **Enhance knowledge documents with AI**. Changes save automatically for this repository. The global README summaries checkbox can stay off.
 
 This is off by default. Enabling it sends all selected topic text in small sections (excluding saved release files) to your configured NOMAD AI provider before manual review, including on future syncs. Only enable it for material you trust the provider to process.
 
-Progress updates automatically while the review page is visible. The progress bars count completed sections. Compare the labeled AI overview with the original material below it. If the model is offline, standard text remains available and Vault retries automatically. You still choose which documents to upload.
+Progress updates automatically while the review page is visible. AI notes count completed sections. The submission bar counts files accepted by NOMAD. Compare the labeled AI overview with the original material below it. If the model is offline, standard text remains available and Vault retries automatically. You still choose which documents to upload.
 
 Turning off enhancement clears local notes. Existing NOMAD uploads remain until you remove them there.
 
