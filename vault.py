@@ -11,7 +11,7 @@ def validate_url(url):
         raise ValueError('Only public HTTPS repository URLs on approved hosts are supported')
     return url
 
-def git(path,*args,local=False,check=None,alternate=None,report=None):
+def git(path,*args,local=False,check=None,alternate=None,report=None,batch_input=None):
     env={k:v for k,v in os.environ.items() if not k.startswith(('GIT_', 'VAULT_'))}
     env.update(GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',GIT_TERMINAL_PROMPT='0',GIT_ALLOW_PROTOCOL='file' if local else 'https')
     if alternate:
@@ -19,6 +19,8 @@ def git(path,*args,local=False,check=None,alternate=None,report=None):
     if report:
         env['LC_ALL'] = 'C'
     command = ['git','-c','core.hooksPath=/dev/null','-c','http.followRedirects=false','-c','credential.helper=','-c','gc.auto=0','-C',str(path),*args]
+    if batch_input is not None:
+        return subprocess.run(command,env=env,check=True,input=batch_input,capture_output=True,timeout=300).stdout
     if not check:
         return subprocess.run(command,env=env,check=True,capture_output=True,text=True,timeout=300).stdout
     # Long writes (fetch and bundle) run in their own process group.
@@ -107,3 +109,32 @@ def export_bundle(path,destination,check=None):
     git(path,'bundle','verify',str(destination))
     with destination.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
     return {'sha256':digest,'current':refs(path,'refs/current/'),'refs':refs(path,'refs/archive/')}
+def small_blobs(path, requests):
+    """Read at most 16 size-checked Git blobs at once, without a checkout."""
+    import io
+    for start in range(0,len(requests),16):
+        chunk=requests[start:start+16]
+        ids=list(dict.fromkeys(oid for _,oid in chunk))
+        if not all(re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?',oid) for oid in ids):
+            raise ValueError('Invalid object ID')
+        def batch(flag,objects):
+            data=('\n'.join(objects)+'\n').encode('ascii')
+            return git(path,'--no-replace-objects','cat-file',flag,batch_input=data)
+        sizes={}
+        for oid,line in zip(ids,batch('--batch-check',ids).splitlines(),strict=True):
+            key,kind,length=line.split()
+            if key.decode()!=oid or kind!=b'blob':
+                raise ValueError('Unexpected object')
+            if 0<=int(length)<=131072:
+                sizes[oid]=int(length)
+        contents={}
+        if sizes:
+            stream=io.BytesIO(batch('--batch',sizes))
+            for oid,size in sizes.items():
+                if stream.readline()!=f'{oid} blob {size}\n'.encode():
+                    raise ValueError('Unexpected blob header')
+                contents[oid]=stream.read(size)
+                if stream.read(1)!=b'\n':
+                    raise ValueError('Truncated blob')
+        for name,oid in chunk:
+            yield name,contents.get(oid,b'')

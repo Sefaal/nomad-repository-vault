@@ -3,16 +3,11 @@ from html import escape
 from urllib.parse import urlencode
 from dashboard import page
 from clone_panel import panel
+import build_package
+import release_files
 from vault import git, refs
 
-MANIFESTS = {
-    'package.json':'Node.js', 'package-lock.json':'npm', 'yarn.lock':'Yarn',
-    'pnpm-lock.yaml':'pnpm', 'requirements.txt':'pip', 'pyproject.toml':'Python',
-    'poetry.lock':'Poetry', 'uv.lock':'uv', 'Cargo.toml':'Rust', 'Cargo.lock':'Rust',
-    'go.mod':'Go', 'go.sum':'Go', 'pom.xml':'Maven', 'build.gradle':'Gradle',
-    'CMakeLists.txt':'CMake', 'Makefile':'Make', 'platformio.ini':'PlatformIO',
-    'Dockerfile':'Container build', '.gitmodules':'Git submodules',
-}
+from build_inventory import discover
 
 
 def tips(path):
@@ -45,7 +40,7 @@ def preview(path, oid, readme=False):
     return '<div class="readme">'+'\n'.join(lines)+'</div>'
 
 
-def browse(path, row, params, origin, assistant=None):
+def browse(path, row, params, origin, assistant=None, csrf=None):
     names = tips(path)
     name = params.get('ref',[primary(names)])[0]
     if not names:
@@ -58,10 +53,13 @@ def browse(path, row, params, origin, assistant=None):
     options = ''.join(f'<option {"selected" if ref==name else ""}>{escape(ref)}</option>' for ref in names)
     clone = escape(origin+'/git/'+row['id']+'.git')
     title = escape(row['url'].split('/',3)[-1])
+    tab = params.get('tab',['files'])[0]
+    nav = '<nav class="actions" aria-label="Repository">' + ''.join(
+        f'<a class="button{"" if tab==key else " secondary"}" href="{link(tab=key)}">{label}</a>'
+        for key,label in (("files","Files"),("history","Commits"),("releases","Releases"),("build","Offline builds"))) + '</nav>'
     header = f"""<a href="/">← Repositories</a><h1>{title}</h1>
     <form class="actions" action="{base}"><select name="ref" aria-label="Branch or tag">{options}</select>
-    <button>Switch</button></form><div class="actions"><a href="{link()}">Files</a>
-    <a href="{link(tab='history')}">Commits</a><a href="{link(tab='build')}">Offline build</a></div>
+    <button>Switch</button></form>{nav}
     {panel(row, assistant)}
     <details><summary>Clone from this Vault · administrator URL</summary>
     <input aria-label="Clone URL" readonly value="{clone}">
@@ -73,7 +71,6 @@ def browse(path, row, params, origin, assistant=None):
     <input type="hidden" name="tab" value="find">
     <label>Find a file in this revision<input type="search" name="q" maxlength="100" required></label>
     <button>Find files</button></form>"""
-    tab = params.get('tab',['files'])[0]
     if tab == 'find':
         term = params.get('q',[''])[0][:100].casefold()
         results = []
@@ -87,12 +84,21 @@ def browse(path, row, params, origin, assistant=None):
     if tab == 'history':
         history = git(path,'log','-50','--format=%h  %as  %an  %s',oid,'--')
         return page(header+'<article><h2>Latest 50 commits</h2><pre>'+escape(history)+'</pre></article>')
+    if tab == 'releases':
+        content=release_files.page_content(path,row,csrf) if csrf else ''
+        return page(f'<a href="/">← Repositories</a><h1>{title}</h1>{nav}<script defer src="/progress.js"></script>'
+                    f'<article data-repo="{row["id"]}"><h2>Releases</h2>{content}</article>')
     if tab == 'build':
         files = git(path,'ls-tree','-rz','--name-only',oid).split('\0')
-        found = ''.join(f'<a class="entry" href="{link(f)}">{MANIFESTS[f.split("/")[-1]]} · {escape(f)}</a>'
-                        for f in files if f.split('/')[-1] in MANIFESTS)
-        return page(header+'<article><h2>Offline build unverified</h2><p>Source archived. See the repository list for npm package availability. Compilers, SDKs and other dependencies require separate preparation.</p>'+
-                    (found or '<p>No recognized build files. Other dependencies may still be required.</p>')+'</article>')
+        projects=list(discover(sorted(files)))
+        found = ''.join(f'<a class="entry" href="{link(item["path"])}">{item["system"]} · {escape(item["path"])} · {item["handling"]}</a>'
+                        for item in projects[:200])
+        if len(projects)>200:
+            found+='<p>Showing 200 entries. See inventory.json in the ZIP for the full list.</p>'
+        details = build_package.panel(row,oid,name,primary(names),path,csrf,set(files)) if csrf else ''
+        header = f'<a href="/">← Repositories</a><h1>{title}</h1>{nav}<script defer src="/progress.js"></script>'
+        return page(header+f'<article data-repo="{row["id"]}"><h2>Offline build</h2>'+details+
+                    '<details id="manifests"><summary>Build files</summary>'+(found or '<p>No recognized build files.</p>')+'</details></article>')
     file = params.get('file',[''])[0]
     if file and any(part in ('','.','..') for part in file.split('/')):
         raise ValueError

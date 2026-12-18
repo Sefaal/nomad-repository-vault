@@ -21,15 +21,23 @@ def setting(name, default, maximum):
 
 def usage(path):
     total = 0
-    def fail(error):
-        raise error
-    for directory, _, files in os.walk(path, onerror=fail):
-        for name in files:
-            try:
-                stat = (Path(directory) / name).lstat()
-                total += max(stat.st_size, stat.st_blocks * 512)
-            except FileNotFoundError:
-                continue
+    pending = [path]
+    while pending:
+        directory = pending.pop()
+        try:
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            pending.append(entry.path)
+                            continue
+                        stat = entry.stat(follow_symlinks=False)
+                        total += max(stat.st_size, stat.st_blocks * 512)
+                    except FileNotFoundError:
+                        continue
+        except FileNotFoundError:
+            if directory == path:
+                raise
     return total
 
 
@@ -56,3 +64,18 @@ class Budget:
             raise StorageFull("Vault storage limit reached")
         if shutil.disk_usage(self.root).free <= self.reserve + extra:
             raise StorageFull("Insufficient free space above the server reserve")
+
+    def release_check(self):
+        """Single writer under the job lock. Charge pending bytes before dispatch."""
+        used = None
+        def reserve(extra):
+            nonlocal used
+            # Reconcile conservative charges for failed writes and filesystem overhead.
+            if used is None or used + extra >= self.maximum:
+                used = usage(self.root)
+            if used + extra >= self.maximum:
+                raise StorageFull("Vault storage limit reached")
+            if shutil.disk_usage(self.root).free <= self.reserve + extra:
+                raise StorageFull("Insufficient free space above the server reserve")
+            used += extra
+        return reserve

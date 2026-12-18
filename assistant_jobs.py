@@ -1,4 +1,6 @@
 """Optional N.O.M.A.D. chat integration. Inputs and outputs are untrusted text."""
+from contextlib import nullcontext
+import coordination
 import hashlib
 import http.client
 import ipaddress
@@ -25,6 +27,12 @@ def endpoint(value):
     return value.rstrip('/')
 
 
+class ProviderError(ValueError):
+    def __init__(self,status):
+        self.status=status
+        super().__init__(f'NOMAD returned HTTP {status}')
+
+
 def call(origin, route, payload=None):
     url = urlsplit(endpoint(origin))
     cls = http.client.HTTPSConnection if url.scheme=='https' else http.client.HTTPConnection
@@ -34,7 +42,7 @@ def call(origin, route, payload=None):
                      json.dumps(payload) if payload else None,{'Content-Type':'application/json'})
         response = conn.getresponse()
         if response.status != 200:
-            raise ValueError
+            raise ProviderError(response.status)
         raw = response.read(262145)
         if len(raw)>262144:
             raise ValueError
@@ -93,7 +101,7 @@ def summarize(origin, model, readme):
     return result['category'],summary.strip()[:400]
 
 
-def process(db, settings, origin):
+def process(db, settings, origin, gate=None):
     model = settings.values['model']
     if not model or not origin or settings.setup:
         return 30
@@ -112,9 +120,12 @@ def process(db, settings, origin):
         if catalog['offline'] or model not in catalog['names']:
             raise ValueError
         settings.budget.check(65536)
-        category, summary = summarize(origin,model,row['text'])
+        with gate.reserve(origin) if gate else nullcontext():
+            category, summary = summarize(origin,model,row['text'])
     except StorageFull:
         return 60
+    except coordination.Busy:
+        return 10
     except Exception:
         failures = min(7,row['ai_error']+1)
         delay = min(1800,30*2**(failures-1))
@@ -126,4 +137,4 @@ def process(db, settings, origin):
         with db() as c:
             c.execute("""UPDATE repos SET summary=?,category=?,ai_hash=?,ai_model=?,ai_retry=0,ai_error=0
                         WHERE id=? AND readme_hash=?""",(summary,category,digest,model,row['id'],digest))
-    return 5
+    return coordination.SUCCESS_DELAY

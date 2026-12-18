@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from packages import capture, package_zip
 from vault import git, sync
+from build_package import export
 
 
 class Packages(unittest.TestCase):
@@ -51,6 +52,15 @@ class Packages(unittest.TestCase):
             entry = lock['packages']['node_modules/example']
             self.assertTrue(entry['resolved'].startswith('file:vault-packages/'))
             self.assertEqual(z.read(entry['resolved'][5:]),self.data)
+
+        oid=git(self.source,'rev-parse','HEAD').strip()
+        export(self.archive,oid,self.root/'build.zip',check)
+        with zipfile.ZipFile(self.root/'build.zip') as package:
+            self.assertEqual(package.read('npm/'+entry['resolved'][5:]),self.data)
+            self.assertEqual(json.loads(package.read('npm/package-lock.json')),lock)
+        next((self.archive/'vault-packages').glob('*.tgz')).write_bytes(b'corrupt')
+        with self.assertRaises(ValueError):
+            export(self.archive,oid,self.root/'bad.zip',check)
 
     @patch('packages.http.client.HTTPSConnection')
     def test_unknown_host(self,connect):

@@ -8,6 +8,7 @@ import secrets
 import shutil
 import subprocess
 import threading
+import time
 from html import escape
 
 from dashboard import page
@@ -26,6 +27,8 @@ def verifier(password, salt=None):
 class Settings:
     def __init__(self, db, budget, interval):
         self.db = db
+        self._auth_key = secrets.token_bytes(32)
+        self._verified = (0, b'')
         self.catalog = ModelCatalog()
         self.defaults = budget
         self.legacy = os.getenv('VAULT_PASSWORD','').encode()
@@ -62,8 +65,22 @@ class Settings:
         stored = self.values['credential']
         if not stored:
             return hmac.compare_digest(password,self.code or self.legacy)
+        # Only reuse an exact successful match against the current credential.
+        # Keep no password or Authorization header. Hits never extend the lifetime.
+        tag = hmac.digest(self._auth_key, stored.encode()+b'\0'+password, 'sha256')
+        expires, verified = self._verified
+        if time.monotonic() < expires and hmac.compare_digest(tag, verified):
+            return True
         with AUTH_LIMIT:
-            return hmac.compare_digest(stored,verifier(password,stored.split(':')[0]))
+            expires, verified = self._verified
+            if time.monotonic() < expires and hmac.compare_digest(tag, verified):
+                return True
+            if not hmac.compare_digest(stored,verifier(password,stored.split(':')[0])):
+                return False
+            if self.values['credential'] != stored:
+                return False
+            self._verified = (time.monotonic()+60, tag)
+            return True
 
     def save(self, form, first, ai_available):
         with self.lock:
@@ -143,6 +160,7 @@ def form_page(settings, token, ai_url, error=''):
     Existing projects are included. Check the provider and network before enabling.</p>
     <div class="actions"><label>Installed chat model <select name="model" id="model">{choice}</select></label>
     <button id="refresh-models" type="button" class="secondary">Refresh models</button></div>
+    <p>To enhance knowledge documents for one repository, open its Review for NOMAD page. Global README summaries are optional.</p>
     <p id="model-status" role="status">Enable JavaScript to discover installed models.</p>
     <script defer src="/models.js"></script>""" if ai_url else '<p>Disabled. Set VAULT_NOMAD_URL in the container to offer local AI.</p>'
     return page(f"""{back}<h1>{heading}</h1><strong class="warn">{escape(error)}</strong>

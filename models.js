@@ -33,3 +33,17 @@ async function discover(force = false) {
 }
 refresh.addEventListener('click', () => discover(true));
 discover();
+
+const enhance = document.querySelector('#enhance-form');
+if (enhance) {
+  const toggle = enhance.elements.namedItem('enabled');
+  enhance.addEventListener('change', event => {
+    if (event.target === model && !toggle.checked) return;
+    if (toggle.checked && !model.value) {
+      toggle.checked = false;
+      message.textContent = 'Choose an installed model first.';
+      return;
+    }
+    enhance.requestSubmit();
+  });
+}

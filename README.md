@@ -10,13 +10,13 @@ Already running Project N.O.M.A.D.? Start with the installation link above. You 
 
 **Docker preview 0.19.0 · Linux AMD64 · Independent community project**
 
-This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
+This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. This checkout includes the application source, Dockerfile and tests for **0.19.0-preview**. [Build from source](#development-and-feedback) or use the published image below.
 
 | Choose your installation | What to use |
 |---|---|
 | Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
 | Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.19.0-preview` |
-| Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
+| Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). Compose builds this checkout locally. |
 
 [First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
 
@@ -141,9 +141,9 @@ For the last three options, [configure the NOMAD connection](QUICKSTART.md#conne
 2. Choose documentation, FAQs, configuration and build targets, dependencies, saved releases or project structure as available. Tick **Reviewed** and choose **Send to NOMAD** once for each topic you want to share. NOMAD may download an embedding model.
 3. Vault bundles passages by topic and sends them one at a time. You can close the page. Collection names such as `rv - project-aaaaaa - docs` include a short local repository ID to distinguish similar names.
 
-![Documentation and usage in progress with one of three files submitted and two remaining](docs/images/progress.png)
+![Vault has submitted the documentation file and NOMAD indexing is still in progress](docs/images/progress.png)
 
-**33% submitted** means NOMAD accepted one of three files. A separate current-file percentage appears when NOMAD reports matching indexing activity. AI notes count completed sections. Check final indexing in **NOMAD → Knowledge Base** before asking questions.
+**100% submitted** means NOMAD accepted every file for that topic. Indexing may still be running. A separate current-file percentage appears when NOMAD reports matching indexing activity. AI notes count completed sections. Check final indexing in **NOMAD → Knowledge Base** before asking questions.
 
 - **Cancel indexing** stops remaining Vault submissions for that topic. An upload already underway may finish. Other topics and previously accepted files are unaffected.
 - **Resume AI notes** keeps completed AI work. **Regenerate AI notes** starts one topic over. **Regenerate all AI notes** starts the repository over. [See the recovery steps](QUICKSTART.md#regenerate-ai-notes).
@@ -222,8 +222,9 @@ In **Settings**, choose shared or dedicated storage and set a Vault limit, free-
 
 ## Development and feedback
 
-These commands test and package the 0.5.0 source in this repository. Use Python 3.12, Git, OpenSSL and a Linux Docker host. No pip packages are
-required. From the source directory run the following with disposable storage.
+The [offline build exporter](build_package.py) writes a root-level `SHA256SUMS` covering every other file in the ZIP. After extraction, run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS from the package root. This checks consistency with the included manifest. It cannot establish who created the package. The [recovery ZIP](RESTORE.md) uses `manifest.json` for the Git bundle instead.
+
+For local tests, use Python 3.12, Git and OpenSSL. No pip packages are required. Use a temporary filesystem with several GB free so the storage checks can run. The second command also needs a Linux Docker host and internet access for uncached image and package downloads.
 
 ```sh
 python3 -m unittest discover -s tests -v

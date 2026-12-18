@@ -1,7 +1,7 @@
 #!/bin/sh
 # Two disposable containers, one newly created volume, no network or published ports.
 set -eu
-image=${1:-localhost/repository-vault:0.5.0-preview}
+image=${1:-localhost/repository-vault:0.7.1-preview}
 TEST_PASSWORD=$(python3 -c "import secrets; print(secrets.token_hex(24))")
 export TEST_PASSWORD
 volume=$(docker volume create)
@@ -60,6 +60,9 @@ try:
             time.sleep(.1)
     status, page = request(auth)
     assert status == 200 and b'value="6"' in page
+    assert b"/rv.svg" in page and b"/apple-touch-icon.png" in page
+    for icon in ("/rv.svg", "/favicon.png", "/apple-touch-icon.png"):
+        assert request({},target=icon)[1] == pathlib.Path("/app"+icon).read_bytes()
     url = 'https://github.com/example/fixture.git'
     if first:
         assert b'Set up Repository Vault' in page
@@ -90,6 +93,15 @@ try:
         assert request(headers,target=endpoint+'/file?'+query)==(200,b'# Offline fixture')
         assert request(auth,dict(csrf=csrf,id=rid),'/share')[0]==303
         assert request(headers,target=endpoint)[0]==404
+        import io,zipfile
+        status,build=request(auth,target='/repo/'+rid+'?tab=build')
+        assert status==200 and b'Source only' in build
+        rev=re.search(rb'name="revision" value="([a-f0-9]+)"',build)[1].decode()
+        status,body=request(auth,dict(csrf=csrf,id=rid,revision=rev),'/build-package')
+        assert status==200
+        with zipfile.ZipFile(io.BytesIO(body)) as backup:
+            assert backup.read('source/README.md')==b'# Offline fixture'
+            assert b'UNVERIFIED' in backup.read('BUILD-OFFLINE.txt')
         assert b'Clone Assistant' in request(auth,target='/repo/'+rid)[1]
         assert request(auth,target='/assistant.js')[0] == 200
         assert request(auth,target='/vault.crt')[1] == pathlib.Path('/data/tls.crt').read_bytes()
@@ -120,3 +132,10 @@ finally:
     proc.wait(timeout=5)
 PY
 done
+
+# Stress the separate upload and download queues in the built image.
+# The tmpfs size leaves room for the 1 GB admission reserve. RAM stays capped.
+docker run --rm --network none --read-only --tmpfs /tmp:size=2g --cap-drop ALL \
+  --security-opt no-new-privileges --memory 512m --cpus 0.5 --pids-limit 64 \
+  -v "$PWD/tests:/app/tests:ro" -e VAULT_REQUIRE_MOUNT=0 \
+  "$image" python -m unittest discover -s tests -p test_efficiency.py -v

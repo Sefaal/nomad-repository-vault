@@ -74,13 +74,13 @@ Never mount a whole drive, a Docker socket or other applications' data.
 Supply Depot to follow approved preview updates. The numbered tag
 `ghcr.io/sefaal/repository-vault:0.19.0-preview` keeps this version until you change it. No registry login is required for these images.
 
-**Build from source.** For 0.5.0 with Clone Assistant, download this source
+**Build from source.** For 0.19.0-preview, download this source
 tree to the server. From the directory containing Dockerfile, run the following
 on the Docker daemon used by N.O.M.A.D.
 
 ```sh
-sudo docker build -t localhost/repository-vault:0.5.0-preview .
-sudo docker image inspect localhost/repository-vault:0.5.0-preview --format '{{.Architecture}} {{.Config.User}}'
+sudo docker build -t localhost/repository-vault:0.19.0-preview .
+sudo docker image inspect localhost/repository-vault:0.19.0-preview --format '{{.Architecture}} {{.Config.User}}'
 ```
 
 Expect amd64 and vault. Use the local image name above if Supply Depot supports

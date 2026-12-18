@@ -39,12 +39,21 @@ class DashboardTests(unittest.TestCase):
         handler.wfile = io.BytesIO()
         handler.request_version = "HTTP/1.1"
         handler.log_request = lambda *args: None
-        if path == "/":
+        if path in ("/", "/ai-status", "/ai-status.js"):
             handler.do_GET()
         else:
             handler.do_POST()
         headers, payload = handler.wfile.getvalue().split(b"\r\n\r\n", 1)
         return int(headers.split()[1]), payload
+
+    def test_indicator(self):
+        self.assertNotIn(b'id="ai-state"', self.request()[1])
+        self.app.AI_URL='http://192.168.0.3:8080'
+        self.assertIn(b'id="ai-state"', self.request()[1])
+        self.assertEqual(self.request('/ai-status', False)[0], 401)
+        self.assertIn(b'displayAvailability', self.request('/ai-status.js')[1])
+        with self.app.AI_GATE.lock:
+            self.assertIn(b'"Checking"', self.request('/ai-status')[1])
 
     def test_controls(self):
         self.assertEqual(self.request(authenticated=False)[0], 401)
@@ -80,6 +89,9 @@ class DashboardTests(unittest.TestCase):
         second = "https://github.com/example/second"
         self.assertEqual(add(first)[0], 303)
         self.assertEqual(add(" " + second + "/ ")[0], 303)
+        self.assertEqual(add('https://github.com/Example/SECOND.git/')[0],409)
+        with self.app.db() as c:
+            self.assertEqual(c.execute('SELECT count(*) FROM repos').fetchone()[0],2)
         code, page = add(second)
         self.assertEqual(code, 409)
         self.assertIn(b"already in your vault", page)
@@ -116,7 +128,7 @@ class DashboardTests(unittest.TestCase):
             sync(archive, str(self.root/"offline"), fixture=True)
         with self.app.db() as db:
             db.execute("UPDATE repos SET last=?, status='Sync failed'", (stamp,))
-        self.assertIn(b"Download ZIP", self.request()[1])
+        self.assertIn(b"Download recovery ZIP", self.request()[1])
         with self.app.LOCK:
             self.assertEqual(download()[0], 409)
         git(archive, "update-ref", "refs/staging/test", "refs/current/heads/main")
@@ -207,3 +219,56 @@ class DashboardTests(unittest.TestCase):
             migrate(c)
             migrate(c)
             self.assertEqual(c.execute('SELECT automatic,job,last FROM repos').fetchone(),(0,None,'stamp'))
+
+    def test_delete_local_only(self):
+        rid='a'*32
+        other='b'*32
+        for key in (rid,other):
+            path=self.root/'repos'/key
+            path.mkdir(parents=True)
+            (path/'asset').write_text('local')
+            with self.app.db() as c:
+                url='https://github.com/example/'+key
+                c.execute("INSERT INTO repos(id,url,hours,due,status) VALUES(?,?,24,0,'Archived')",(key,url))
+                c.execute('INSERT INTO library VALUES(?,?,?)',(key,url,'README'))
+                c.execute('INSERT INTO clone_tokens VALUES(?,?,?,0)',(key,key,key))
+        self.assertIn(b'class="danger"',self.request()[1])
+        fields=dict(id=rid,csrf=self.app.TOKEN,confirm=rid)
+        for change,status in [({'csrf':'bad'},403),({'confirm':''},400),({'confirm':other},400),
+                              ({'id':'../outside','confirm':'../outside'},400)]:
+            self.assertEqual(self.request('/delete',**(fields|change))[0],status)
+        with self.app.db() as c:
+            c.execute("UPDATE repos SET job='sync' WHERE id=?",(rid,))
+        self.assertEqual(self.request('/delete',**fields)[0],409)
+        archive=self.root/'repos'/rid
+        archive.rename(archive.with_name('.deleting-'+rid))
+        with self.app.db() as c:
+            self.app.restore_interrupted_delete(c)
+            c.execute('UPDATE repos SET job=NULL WHERE id=?',(rid,))
+        self.assertTrue((archive/'asset').exists())
+        self.assertEqual(self.request('/delete',**fields)[0],303)
+        self.assertEqual(self.request('/delete',**fields)[0],404)
+        self.assertFalse(archive.exists())
+        self.assertTrue((path/'asset').exists())
+        with self.app.db() as c:
+            for table in ('repos','library','clone_tokens'):
+                self.assertEqual([r[0] for r in c.execute('SELECT id FROM '+table)],[other])
+
+    def test_delete_waits_for_other_download(self):
+        from jobs import run_one,migrate
+        rid='e'*32
+        folder=self.root/'repos'/rid
+        folder.mkdir(parents=True)
+        with self.app.db() as c:
+            c.execute("INSERT INTO repos(id,url,status,hours,due) VALUES(?,?,'Archived',24,1)",(rid,'https://github.com/example/remove'))
+        with self.app.LOCK:
+            self.assertEqual(self.request('/delete',id=rid,csrf=self.app.TOKEN,confirm=rid)[0],303)
+            self.assertTrue(folder.exists())
+            self.assertIn(b'delete repository',self.request()[1])
+            self.assertEqual(self.request('/sync',id=rid,csrf=self.app.TOKEN)[0],409)
+        with self.app.db() as c:
+            migrate(c)
+        run_one(self.app.db,self.root,self.app.BUDGET,self.app.LOCK)
+        self.assertFalse(folder.exists())
+        with self.app.db() as c:
+            self.assertIsNone(c.execute('SELECT id FROM repos WHERE id=?',(rid,)).fetchone())
