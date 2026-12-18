@@ -8,14 +8,14 @@ Keep public Git projects on your N.O.M.A.D. server. When the internet goes down,
 
 Already running Project N.O.M.A.D.? Start with the installation link above. You can use the same drive. If you still need N.O.M.A.D., follow its [official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
 
-**Docker preview 0.16.0 · Linux AMD64 · Independent community project**
+**Docker preview 0.17.0 · Linux AMD64 · Independent community project**
 
 This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
 
 | Choose your installation | What to use |
 |---|---|
 | Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
-| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.16.0-preview` |
+| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.17.0-preview` |
 | Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
 
 [First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
@@ -149,6 +149,14 @@ For the last three options, [configure the NOMAD connection](QUICKSTART.md#conne
 - **Resume AI notes** keeps completed AI work. **Regenerate AI notes** starts one topic over. **Regenerate all AI notes** starts the repository over. [See the recovery steps](QUICKSTART.md#regenerate-ai-notes).
 - Changed documents require fresh approval. Vault skips unchanged files previously accepted at that destination. Older copies can retain their earlier revision or collection name. Check NOMAD before retrying an unconfirmed upload. Manage obsolete copies there, even if you disable local indexing or delete the project.
 - The [AI indicator](QUICKSTART.md#ai-status) shows processing, indexing, cooldown or connectivity issues. Vault pauses briefly between successful topics and waits longer after failures. It cannot see every other application using the model.
+
+### Refresh configuration evidence in 0.17.0
+
+Keep your existing Knowledge Base. For a repository with local indexing enabled, choose **Update now** and wait for indexing and any optional AI notes to finish. Open **Review for NOMAD → Configuration and build targets**. Check the target names, source links and interface hints, then approve and send the changed topic. Vault reuses unchanged submissions. You can leave other topics alone.
+
+For a clean comparison, wait for the new files to be indexed and active in NOMAD. Disable only superseded copies you can identify in that topic. Keep shared or unchanged files active. Try a new chat and ask which target supports a specific interface, requesting an exact target name and evidence. Check the answer against the linked source before using it.
+
+Vault lists selected INI, CFG and TOML section names. For PlatformIO-style environments it groups related names and adds recognizable terms such as Bluetooth Low Energy for BLE. A name is a hint. Vault separately lists selected interface flags declared directly in `build_flags`, omitting assignment values. It does not resolve inherited settings, execute builds or establish hardware compatibility. Review documents for sensitive information before sharing.
 
 **Answer quality varies** with the chosen model, context window and passages NOMAD retrieves. Try asking for an exact identifier, release filename or section heading and a quote. Verify the answer against the archived source, especially for safety instructions. See [example questions](QUICKSTART.md#ask-about-saved-versions).
 
