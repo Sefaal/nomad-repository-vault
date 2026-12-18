@@ -8,14 +8,14 @@ Keep public Git projects on your N.O.M.A.D. server. When the internet goes down,
 
 Already running Project N.O.M.A.D.? Start with the installation link above. You can use the same drive. If you still need N.O.M.A.D., follow its [official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
 
-**Docker preview 0.17.0 · Linux AMD64 · Independent community project**
+**Docker preview 0.17.1 · Linux AMD64 · Independent community project**
 
 This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
 
 | Choose your installation | What to use |
 |---|---|
 | Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
-| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.17.0-preview` |
+| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.17.1-preview` |
 | Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
 
 [First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
@@ -149,6 +149,7 @@ For the last three options, [configure the NOMAD connection](QUICKSTART.md#conne
 - **Resume AI notes** keeps completed AI work. **Regenerate AI notes** starts one topic over. **Regenerate all AI notes** starts the repository over. [See the recovery steps](QUICKSTART.md#regenerate-ai-notes).
 - Changed documents require fresh approval. Vault skips unchanged files previously accepted at that destination. Older copies can retain their earlier revision or collection name. Check NOMAD before retrying an unconfirmed upload. Manage obsolete copies there, even if you disable local indexing or delete the project.
 - The [AI indicator](QUICKSTART.md#ai-status) shows processing, indexing, cooldown or connectivity issues. Vault pauses briefly between successful topics and waits longer after failures. It cannot see every other application using the model.
+- During uploads, if NOMAD is indexing, Vault checks again after 2 seconds, then 3, then 5, then every 10 seconds while indexing continues. This reduces waiting between small files. NOMAD controls the speed of indexing itself.
 
 ### Refresh configuration evidence in 0.17.0
 
