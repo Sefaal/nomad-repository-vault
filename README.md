@@ -8,14 +8,14 @@ Keep public Git projects on your N.O.M.A.D. server. When the internet goes down,
 
 Already running Project N.O.M.A.D.? Start with the installation link above. You can use the same drive. If you still need N.O.M.A.D., follow its [official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
 
-**Docker preview 0.15.0 · Linux AMD64 · Independent community project**
+**Docker preview 0.15.1 · Linux AMD64 · Independent community project**
 
 This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
 
 | Choose your installation | What to use |
 |---|---|
 | Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
-| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.15.0-preview` |
+| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.15.1-preview` |
 | Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
 
 [First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
@@ -44,6 +44,12 @@ Click a repository name to browse it. Use the orange arrow to expand its setting
 Vault groups adjacent documentation and FAQ sections from the same source, aiming for about 2,800 bytes per upload. Long lines, code and tables can exceed that target. Vault trims padding in simple Markdown tables and repeats column headings on long tables. Original archives and AI notes stay unchanged.
 
 After upgrading, grouped topics may show new files awaiting approval. Check the preview before sending. Existing NOMAD copies stay in place and may duplicate search results. Keep the old files for comparison and deactivate older copies in Knowledge Base if needed. Files awaiting confirmation can still be processing. Wait for indexing to finish before checking for missing uploads. Answer quality depends on the model and the passages NOMAD retrieves.
+
+### Adding several repositories
+
+Submit each public URL once. With JavaScript enabled the field clears immediately so you can paste the next URL. Wait for confirmation before leaving the page. Queued repositories show their position, which can change when jobs finish or priorities change. Distinct repositories download one at a time. Approved NOMAD uploads can continue during a Git download. If a submission cannot be confirmed, refresh and check the list before retrying.
+
+Shared storage estimates can lag by 15 seconds. Write checks still use current disk usage. Repeated authenticated requests reuse a successful password check for up to 60 seconds in memory. Requests still require credentials.
 
 ### Expanded repository details
 
