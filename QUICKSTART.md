@@ -9,7 +9,7 @@ If Vault is already installed, [skip to updates](#update-an-existing-vault).
 
 **Choose your update channel.** Only testing releases are available.
 Use the default `:preview` image below to receive new previews when you pull
-an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.17.1-preview`
+an update. To stay on one build, enter `ghcr.io/sefaal/repository-vault:0.18.0-preview`
 instead. If you need a stable release, wait until one is announced.
 
 ### 1. Check what you need
@@ -143,7 +143,7 @@ your current version and wait to update. See [Backup and rollback](INSTALL.md#up
 ### Update a fixed version
 
 In **Manage → Edit**, change only **Docker Image** to
-`ghcr.io/sefaal/repository-vault:0.17.1-preview`. Choose **Save & Recreate**.
+`ghcr.io/sefaal/repository-vault:0.18.0-preview`. Choose **Save & Recreate**.
 Return to step 3 above.
 
 ## Connect Vault to NOMAD
@@ -184,7 +184,7 @@ This is off by default. Enabling it sends all selected topic text in small secti
 
 Progress updates automatically while the review page is visible. AI notes count completed sections. The submission bar counts files accepted by NOMAD. Compare the labeled AI overview with the original material below it. If the model is offline, standard text remains available and Vault retries automatically. You still choose which documents to upload.
 
-Turning off enhancement clears local notes. Existing NOMAD uploads remain until you remove them there.
+Turning off enhancement clears local notes. Existing NOMAD uploads remain. See [Manage NOMAD files](README.md#manage-nomad-files) for bulk cleanup.
 
 ## AI status
 

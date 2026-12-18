@@ -8,14 +8,14 @@ Keep public Git projects on your N.O.M.A.D. server. When the internet goes down,
 
 Already running Project N.O.M.A.D.? Start with the installation link above. You can use the same drive. If you still need N.O.M.A.D., follow its [official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
 
-**Docker preview 0.17.1 · Linux AMD64 · Independent community project**
+**Docker preview 0.18.0 · Linux AMD64 · Independent community project**
 
 This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
 
 | Choose your installation | What to use |
 |---|---|
 | Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
-| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.17.1-preview` |
+| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.18.0-preview` |
 | Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
 
 [First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
@@ -41,9 +41,9 @@ Git progress measures one stage. After it reaches 100%, Vault can still be check
 
 Click a repository name to browse it. Use the orange arrow to expand its settings, build information and actions. Progress stays visible when collapsed. Filter the current results by name or status and sort by name, size or latest sync. Use Search for README and file content.
 
-Vault groups adjacent documentation and FAQ sections from the same source, aiming for about 2,800 bytes per upload. Long lines, code and tables can exceed that target. Vault trims padding in simple Markdown tables and repeats column headings on long tables. Original archives and AI notes stay unchanged.
+Vault groups adjacent documentation and FAQ sections from the same source, aiming for about 2,800 bytes per passage. Vault combines short passages from the same topic into files targeting 64 KiB. NOMAD splits the files again for search. Long lines, code and tables can exceed that target. Vault trims padding in simple Markdown tables and repeats column headings on long tables. Original archives and AI notes stay unchanged.
 
-After upgrading, grouped topics may show new files awaiting approval. Check the preview before sending. Existing NOMAD copies stay in place and may duplicate search results. Keep the old files for comparison and deactivate older copies in Knowledge Base if needed. Files awaiting confirmation can still be processing. Wait for indexing to finish before checking for missing uploads. Answer quality depends on the model and the passages NOMAD retrieves.
+After upgrading, grouped topics may show new files awaiting approval. Check the preview before sending. Existing NOMAD copies stay in place and may duplicate search results. Keep the old files for comparison and use [Manage NOMAD files](#manage-nomad-files) to retire superseded copies. Files awaiting confirmation can still be processing. Wait for indexing to finish before checking for missing uploads. Answer quality depends on the model and the passages NOMAD retrieves.
 
 ### Adding several repositories
 
@@ -139,7 +139,7 @@ For the last three options, [configure the NOMAD connection](QUICKSTART.md#conne
 
 1. Enable local file search and wait for **Ready**. Open **Review for NOMAD** using a Vault address your readers can reach. Review the destination and expand **Review document** to check the text, source links and any AI notes for sensitive or inaccurate material.
 2. Choose documentation, FAQs, configuration and build targets, dependencies, saved releases or project structure as available. Tick **Reviewed** and choose **Send to NOMAD** once for each topic you want to share. NOMAD may download an embedding model.
-3. Vault splits topics into smaller files and sends them one at a time. You can close the page. Collection names such as `rv - project-aaaaaa - docs` include a short local repository ID to distinguish similar names.
+3. Vault bundles passages by topic and sends them one at a time. You can close the page. Collection names such as `rv - project-aaaaaa - docs` include a short local repository ID to distinguish similar names.
 
 ![Documentation and usage in progress with one of three files submitted and two remaining](docs/images/progress.png)
 
@@ -147,9 +147,22 @@ For the last three options, [configure the NOMAD connection](QUICKSTART.md#conne
 
 - **Cancel indexing** stops remaining Vault submissions for that topic. An upload already underway may finish. Other topics and previously accepted files are unaffected.
 - **Resume AI notes** keeps completed AI work. **Regenerate AI notes** starts one topic over. **Regenerate all AI notes** starts the repository over. [See the recovery steps](QUICKSTART.md#regenerate-ai-notes).
-- Changed documents require fresh approval. Vault skips unchanged files previously accepted at that destination. Older copies can retain their earlier revision or collection name. Check NOMAD before retrying an unconfirmed upload. Manage obsolete copies there, even if you disable local indexing or delete the project.
+- Changed documents require fresh approval. Vault skips unchanged files previously accepted at that destination. Older copies can retain their earlier revision or collection name. Check NOMAD before retrying an unconfirmed upload. Manage obsolete copies before deleting the local repository. Deleting the repository removes the receipts needed to verify ownership.
 - The [AI indicator](QUICKSTART.md#ai-status) shows processing, indexing, cooldown or connectivity issues. Vault pauses briefly between successful topics and waits longer after failures. It cannot see every other application using the model.
 - During uploads, if NOMAD is indexing, Vault checks again after 2 seconds, then 3, then 5, then every 10 seconds while indexing continues. This reduces waiting between small files. NOMAD controls the speed of indexing itself.
+
+### Manage NOMAD files
+
+**Upgrading to 0.18.0** requires no reset. Wait for pending submissions to finish before updating. Reopen **Review for NOMAD** to see the new bundles. Your archived source and completed AI notes are reused. Review and send changed topics again. Earlier approvals do not apply to changed content.
+
+1. Start with one topic. Wait for its new files to be indexed and active. Let Vault finish syncs, AI notes and submissions and let NOMAD finish indexing.
+2. Use **Review for NOMAD → Manage NOMAD files for this repository**. Choose the topic and **Deactivate superseded files**. This keeps current files active and skips topics with incomplete replacements.
+3. Select **Preview changes**. Check the repository, destination, count and filenames. Tick the confirmation box and apply. Keep the page open. Search visibility changes for all NOMAD users.
+4. Test in a new chat. To reverse an old file's deactivation, enable it in NOMAD. When satisfied, use **Delete inactive superseded files** with the same topic and preview again. This permanently deletes those uploads from NOMAD.
+
+Choose **Entire repository** to cover all its topics. **Deactivate all matching files** also hides current uploads. **Reactivate current files** restores just the current selection. **Permanently delete all inactive files** includes intentionally disabled current uploads. You must review and send those again to restore them.
+
+Vault checks exact local upload receipts, the repository ID, filename, collection, upload path and indexed state. Unmatched, renamed, duplicate and unverifiable files are skipped. Handle those in NOMAD. Avoid simultaneous edits in NOMAD. The operations run one file at a time and can partially complete. If interrupted, verify the result in NOMAD and preview again. This requires a compatible NOMAD file management API and a trusted connection.
 
 ### Refresh configuration evidence in 0.17.0
 
