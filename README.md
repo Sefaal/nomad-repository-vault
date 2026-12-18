@@ -162,6 +162,20 @@ For the last three options, [configure the NOMAD connection](QUICKSTART.md#conne
 
 ![One of three submitted files missing after two NOMAD checks, with confirmation required before retry](docs/images/recovery.png)
 
+## CPU and memory
+
+In a test with several repository downloads, the v0.16.0-preview interface
+stayed responsive on an AMD Athlon 3000G (3.5 GHz base clock, 2 physical
+cores, 4 logical CPUs) with Docker limits of **0.5 CPU and 512 MiB**.
+This is one tested configuration. Larger jobs may take longer when Docker
+enforces the limit.
+
+Set the limits in Supply Depot under **Resource Limits**. With Docker's
+default scheduling period, 0.5 CPU allows all Vault threads together up to
+50 ms of CPU time per 100 ms. Docker can spread that time across logical
+CPUs. How much work fits in that time depends on the processor architecture,
+clock speed and other workloads.
+
 ## Storage, backups and removal
 
 In **Settings**, choose shared or dedicated storage and set a Vault limit, free-space reserve and warning threshold. Automatic mode calculates a budget when saved. These settings do not move files or partition the disk. Lowering a limit can pause writes. Check the mounted drive before increasing limits.
