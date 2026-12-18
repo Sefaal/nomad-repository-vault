@@ -8,14 +8,14 @@ Keep public Git projects on your N.O.M.A.D. server. When the internet goes down,
 
 Already running Project N.O.M.A.D.? Start with the installation link above. You can use the same drive. If you still need N.O.M.A.D., follow its [official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
 
-**Docker preview 0.18.0 · Linux AMD64 · Independent community project**
+**Docker preview 0.19.0 · Linux AMD64 · Independent community project**
 
 This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
 
 | Choose your installation | What to use |
 |---|---|
 | Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
-| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.18.0-preview` |
+| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.19.0-preview` |
 | Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
 
 [First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
@@ -151,13 +151,21 @@ For the last three options, [configure the NOMAD connection](QUICKSTART.md#conne
 - The [AI indicator](QUICKSTART.md#ai-status) shows processing, indexing, cooldown or connectivity issues. Vault pauses briefly between successful topics and waits longer after failures. It cannot see every other application using the model.
 - During uploads, if NOMAD is indexing, Vault checks again after 2 seconds, then 3, then 5, then every 10 seconds while indexing continues. This reduces waiting between small files. NOMAD controls the speed of indexing itself.
 
+### Verify technical answers
+
+In 0.19.0, Vault puts source excerpts before labelled AI notes for documentation, FAQs and build targets. Where recognized, complete Markdown table rows repeat the section number or short title, column labels, units and a nearby warning. Vault leaves ambiguous blank cells unfilled. It cannot guarantee a particular passage will reach your chat model.
+
+After updating, open **Review for NOMAD**. Review and send changed topics, starting with FAQs. Completed notes can be reused. Wait for new files to be indexed and active, then deactivate superseded files before testing. No global reset is needed.
+
+Compare the answer with **Review document** and the archived source. Ask for an exact identifier, input setting, expected output, units and warnings in one question. NOMAD's [chat citations](https://github.com/Crosstalk-Solutions/project-nomad/blob/f0786a0fa5daf3f3fd6a8e9ee6d49f2bed0a836f/admin/app/utils/rag_prompt.ts) identify sources but omit the actual text sent to the model. Always check hardware settings against the original documentation before use.
+
 ### Manage NOMAD files
 
-**Upgrading to 0.18.0** requires no reset. Wait for pending submissions to finish before updating. Reopen **Review for NOMAD** to see the new bundles. Your archived source and completed AI notes are reused. Review and send changed topics again. Earlier approvals do not apply to changed content.
+**Upgrading to 0.19.0** requires no reset. Wait for pending submissions to finish before updating. Reopen **Review for NOMAD** to see the new bundles. Your archived source and completed AI notes are reused. Review and send changed topics again. Earlier approvals do not apply to changed content.
 
 1. Start with one topic. Wait for its new files to be indexed and active. Let Vault finish syncs, AI notes and submissions and let NOMAD finish indexing.
 2. Use **Review for NOMAD → Manage NOMAD files for this repository**. Choose the topic and **Deactivate superseded files**. This keeps current files active and skips topics with incomplete replacements.
-3. Select **Preview changes**. Check the repository, destination, count and filenames. Tick the confirmation box and apply. Keep the page open. Search visibility changes for all NOMAD users.
+3. Select **Preview changes**. Check the repository, destination, count and filenames. Tick the confirmation box and apply. Keep the page open. The progress bar counts files acknowledged by NOMAD and shows how many remain. If the connection drops, check NOMAD before previewing again. Search visibility changes for all NOMAD users.
 4. Test in a new chat. To reverse an old file's deactivation, enable it in NOMAD. When satisfied, use **Delete inactive superseded files** with the same topic and preview again. This permanently deletes those uploads from NOMAD.
 
 Choose **Entire repository** to cover all its topics. **Deactivate all matching files** also hides current uploads. **Reactivate current files** restores just the current selection. **Permanently delete all inactive files** includes intentionally disabled current uploads. You must review and send those again to restore them.
