@@ -8,14 +8,14 @@ Keep public Git projects on your N.O.M.A.D. server. When the internet goes down,
 
 Already running Project N.O.M.A.D.? Start with the installation link above. You can use the same drive. If you still need N.O.M.A.D., follow its [official setup guide](https://github.com/Crosstalk-Solutions/project-nomad#readme).
 
-**Docker preview 0.15.1 · Linux AMD64 · Independent community project**
+**Docker preview 0.16.0 · Linux AMD64 · Independent community project**
 
 This is a testing release for a trusted private network. There is no stable channel or official catalog endorsement. The public source tree is version 0.5.0. Use the Docker image for the features shown here.
 
 | Choose your installation | What to use |
 |---|---|
 | Get new previews when you pull an update | `ghcr.io/sefaal/repository-vault:preview` |
-| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.15.1-preview` |
+| Keep this version until you choose another | `ghcr.io/sefaal/repository-vault:0.16.0-preview` |
 | Separate drive, custom storage or standalone Compose | [Advanced installation](INSTALL.md). The included Compose file builds the older source. |
 
 [First archive](#save-your-first-repository) · [Downloads](#choose-a-download) · [Offline builds](#prepare-an-offline-build) · [AI and search](#search-and-ai) · [Backups](#storage-backups-and-removal)
@@ -35,7 +35,7 @@ Git progress measures one stage. After it reaches 100%, Vault can still be check
 
 ## Read the repository card
 
-![Collapsed repositories with update indicators and orange arrows](docs/images/compact.png)
+![Grouped repositories with one organization expanded, update counts and orange arrows](docs/images/compact.png)
 
 ### Compact repository list and knowledge uploads
 
@@ -50,6 +50,18 @@ After upgrading, grouped topics may show new files awaiting approval. Check the 
 Submit each public URL once. With JavaScript enabled the field clears immediately so you can paste the next URL. Wait for confirmation before leaving the page. Queued repositories show their position, which can change when jobs finish or priorities change. Distinct repositories download one at a time. Approved NOMAD uploads can continue during a Git download. If a submission cannot be confirmed, refresh and check the list before retrying.
 
 Shared storage estimates can lag by 15 seconds. Write checks still use current disk usage. Repeated authenticated requests reuse a successful password check for up to 60 seconds in memory. Requests still require credentials.
+
+### Browse by repository owner
+
+With JavaScript enabled, two or more repositories under the same account or organization share an orange dropdown. Expand the owner to see its projects, then use a project's arrow for settings or its name to browse files. Single repositories stay directly accessible. Matching names on different hosts and separate GitLab subgroup paths stay separate.
+
+The group shows counts for updates, work in progress and items needing attention. Filtering opens matching groups and clearing the filter restores the previous view. Size sorting uses the combined size of matching projects. Latest sync uses the most recent matching project. Grouping does not change schedules or storage.
+
+Add confirmations and duplicate notices clear after eight seconds. Errors clear after fifteen seconds. Pending requests stay visible. Changes in capitalization, a trailing slash or a .git suffix do not create a second archive.
+
+### Background activity
+
+Vault reads small text files in batches when indexing a repository. During automatic release continuations the worker remembers checksum results for unchanged files. A fresh sync, manual retry or restart clears that reuse. File replacements and metadata changes trigger a new check. Idle AI status checks slow to every 30 seconds on the dashboard and 15 seconds on the knowledge review page. Activity restores faster checks.
 
 ### Expanded repository details
 

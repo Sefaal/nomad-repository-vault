@@ -72,7 +72,7 @@ Never mount a whole drive, a Docker socket or other applications' data.
 
 **Published preview.** Enter `ghcr.io/sefaal/repository-vault:preview` in
 Supply Depot to follow approved preview updates. The numbered tag
-`ghcr.io/sefaal/repository-vault:0.15.1-preview` keeps this version until you change it. No registry login is required for these images.
+`ghcr.io/sefaal/repository-vault:0.16.0-preview` keeps this version until you change it. No registry login is required for these images.
 
 **Build from source.** For 0.5.0 with Clone Assistant, download this source
 tree to the server. From the directory containing Dockerfile, run the following
@@ -100,7 +100,7 @@ Open **Supply Depot → Add Custom App**. Labels vary by N.O.M.A.D. version.
 | Category | Custom |
 | Container port → Host port | 8080 → 8600 or another unused allowed port |
 | Host path → Container path | The full folder path from step 2 → /data |
-| Memory and CPU | 512 MB and 1 CPU to start |
+| Memory and CPU | 512 MB and 1 CPU to start. Docker enforces this limit. Set it in Supply Depot under Resource Limits. Smaller installations can try 0.5 CPU, which may slow concurrent jobs. |
 
 Choose **Add Variable** for each setting. Enter a single KEY=value per row.
 Replace all placeholders locally. Never paste your actual values into issues.
