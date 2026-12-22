@@ -2,6 +2,9 @@ import gzip
 import hashlib
 import io
 import json
+import subprocess
+import sys
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -47,6 +50,26 @@ class OfflineBuild(unittest.TestCase):
 
     def export(self,oid):
         return self.request('/build-package',csrf=self.app.TOKEN,id=self.rid,revision=oid)
+
+    def test_verify_downloaded_build_package(self):
+        self.tick()
+        status,archive=self.export(self.oid)
+        self.assertEqual(status,200)
+        dest=self.root/'fresh extraction'
+        with ZipFile(io.BytesIO(archive)) as z:
+            z.extractall(dest)
+            count=len(z.namelist())-1
+        tool=Path(__file__).resolve().parents[1]/'scripts'/'verify_package.py'
+        def verify(code):
+            result=subprocess.run([sys.executable,'-I','-B',str(tool),str(dest),'--json'],
+                                  capture_output=True,timeout=15)
+            self.assertEqual(result.returncode,code,result.stdout+result.stderr)
+            return json.loads(result.stdout)
+        clean=verify(0)
+        self.assertEqual(clean['status'],'clean')
+        self.assertEqual(clean['summary']['passed'],count)
+        (dest/'source'/'demo.bin').write_bytes(b'changed')
+        self.assertEqual(verify(1)['findings'][0]['path'],'source/demo.bin')
 
     def test_sync_export_and_repair(self):
         self.tick()

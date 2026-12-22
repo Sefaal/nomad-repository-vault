@@ -108,7 +108,7 @@ Skip this step if a saved release already meets your needs. Vault never compiles
 
 ![Three detected build options with only tools/requirements.txt selected and saved for this revision](docs/images/builds.png)
 
-3. Choose **Download offline build package**. Extract it into a fresh folder on a separate development computer. Read `BUILD-OFFLINE.txt`, verify the checksums and review the source and scripts. Only run trusted code. The first preparation may require Python 3, Docker, internet access and several GB per target.
+3. Choose **Download offline build package**. Extract it into a fresh folder on a separate development computer. [Verify the extracted files](docs/VERIFY.md) with the optional offline checker or use the checksum commands in `BUILD-OFFLINE.txt`. Review the guide, source and scripts. Only run trusted code. The first preparation may require Python 3, Docker, internet access and several GB per target.
 4. Follow the package guide for your project. Supported helpers cover selected PlatformIO, Go, Python, npm and Rust projects. Test again with networking disabled. Keep the prepared folder, toolchains, output and any flashing tools.
 5. Under **View offline test results**, open the resulting `report.json` in your browser. Vault compares the revision locally without uploading the report. A pass covers only the target and environment tested.
 
