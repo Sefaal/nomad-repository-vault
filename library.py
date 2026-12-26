@@ -7,7 +7,18 @@ import build_package
 import release_files
 from vault import git, refs
 
-from build_inventory import discover
+from build_inventory import discover, build_warnings
+
+
+def warning_panel(warnings):
+    if not warnings:
+        return ''
+    items=''.join(f'<li><code>{escape(w["path"])}</code> · {escape(w["message"])}</li>'
+                  for w in warnings[:20])
+    more='<p>Showing the first 20. See inventory.json for all warnings.</p>' if len(warnings)>20 else ''
+    return (f'<details class="warn"><summary>Build warnings · {len(warnings)}</summary>'
+            '<p>Checks cover all detected projects, including unselected ones. No build was run.</p>'
+            f'<ul>{items}</ul>{more}</details>')
 
 
 def tips(path):
@@ -97,7 +108,7 @@ def browse(path, row, params, origin, assistant=None, csrf=None):
             found+='<p>Showing 200 entries. See inventory.json in the ZIP for the full list.</p>'
         details = build_package.panel(row,oid,name,primary(names),path,csrf,set(files)) if csrf else ''
         header = f'<a href="/">← Repositories</a><h1>{title}</h1>{nav}<script defer src="/progress.js"></script>'
-        return page(header+f'<article data-repo="{row["id"]}"><h2>Offline build</h2>'+details+
+        return page(header+f'<article data-repo="{row["id"]}"><h2>Offline build</h2>'+warning_panel(build_warnings(files))+details+
                     '<details id="manifests"><summary>Build files</summary>'+(found or '<p>No recognized build files.</p>')+'</details></article>')
     file = params.get('file',[''])[0]
     if file and any(part in ('','.','..') for part in file.split('/')):

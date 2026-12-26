@@ -49,3 +49,34 @@ class Kits(unittest.TestCase):
             with self.assertRaises(ValueError):
                 kits.verify(root,'../Cargo.lock','abc',False)
             self.assertEqual(docker.call_count,before)
+
+    def test_saved_only_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'inventory.json').write_text(json.dumps(dict(
+                revision='rev1',
+                build_files=[dict(path='a/requirements.txt'),dict(path='web/package-lock.json')],
+                selected_builds=[['Python','a/requirements.txt']],
+            )))
+            with patch('prepare_projects.verify',return_value=dict(status='Passed')) as check:
+                self.assertTrue(kits.run(root,True,None,saved=True))
+                self.assertEqual(check.call_count,1)
+                check.assert_called_once_with(root,'a/requirements.txt','rev1',True)
+            report=json.loads(next(root.glob('verification-*/report.json')).read_text())
+            self.assertEqual(report['revision'],'rev1')
+            self.assertEqual(report['mode'],'reload')
+            self.assertEqual(list(report['projects']),['a/requirements.txt'])
+
+    def test_saved_stale_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'inventory.json').write_text(json.dumps(dict(
+                revision='rev2',
+                build_files=[dict(path='a/requirements.txt')],
+                selected_builds=[['Python','missing/requirements.txt']],
+            )))
+            with patch('prepare_projects.verify') as check:
+                with self.assertRaises(ValueError):
+                    kits.run(root,True,None,saved=True)
+                self.assertEqual(check.call_count,0)
+            self.assertEqual(list(root.glob('verification-*/report.json')),[])
