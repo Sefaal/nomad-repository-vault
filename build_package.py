@@ -13,7 +13,7 @@ from progress import readiness_html, coverage_html, render, scheduled_wait
 import offline
 import cargo_cache
 from prepare_projects import RECIPES
-from build_inventory import discover, LOCKS, ROOT_CACHE
+from build_inventory import build_warnings, discover, LOCKS, ROOT_CACHE
 import build_selection
 import python_cache
 from vault import git
@@ -212,6 +212,9 @@ Source revision {oid}
     projects=list(discover(sorted(roots)))
     guide += '''
 See inventory.json for detected build files and how Vault handles each.
+Read build_warnings in inventory.json before preparation. These filename
+checks cover all projects, including unselected ones. An empty list does
+not establish that dependencies are available or the build works offline.
 Files marked for review may need other package managers or toolchains.
 For nested projects use the matching folder under source/. Adjust relative
 paths back to the package root. Shared caches cover several projects.
@@ -362,7 +365,7 @@ Selected targets
             for f in tarballs:
                 z.write(f,'npm/vault-packages/'+f.name)
         z.writestr('BUILD-OFFLINE.txt',guide)
-        z.writestr('inventory.json',json.dumps(dict(revision=oid,selected_builds=selected,arduino=plan,npm=bool(npm),build_files=projects,offline_build="untested"),indent=2))
+        z.writestr('inventory.json',json.dumps(dict(revision=oid,selected_builds=selected,arduino=plan,npm=bool(npm),build_files=projects,build_warnings=build_warnings(roots),offline_build="untested"),indent=2))
         sums=[]
         for name in z.namelist():
             with z.open(name) as stream:

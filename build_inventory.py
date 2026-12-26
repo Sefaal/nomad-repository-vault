@@ -2,6 +2,7 @@
 import re
 import subprocess
 import tomllib
+from prepare_projects import RECIPES, supported_project_path
 
 MANIFESTS = {
     'package.json':'Node.js', 'package-lock.json':'npm', 'yarn.lock':'Yarn',
@@ -43,6 +44,28 @@ def discover(names):
         elif base=='platformio.ini' and root_platform:
             mode='Included in root scan scope'
         yield dict(path=name,system=kind,handling=mode)
+
+
+def build_warnings(names):
+    """Advisory checks on committed names only, independent of saved choices."""
+    paths=set(names)
+    warnings=[]
+    for path in sorted(p for p in paths if p.rsplit('/',1)[-1] in RECIPES or p.endswith('/go.mod')):
+        folder,slash,base=path.rpartition('/')
+        if base=='go.mod':
+            warnings.append(dict(path=path,code='nested-go-module',
+                                 message='The Go helper targets the root module. Check this nested module separately.'))
+            continue
+        if not supported_project_path(path):
+            warnings.append(dict(path=path,code='unsupported-project-path',
+                                 message='The preparation helper cannot use this folder name. Prepare it manually.'))
+        if base=='package-lock.json' and folder+slash+'package.json' not in paths:
+            warnings.append(dict(path=path,code='missing-package-json',
+                                 message='No package.json beside this lockfile. Check the npm project root before running npm ci.'))
+        if base=='Cargo.lock' and folder+slash+'Cargo.toml' not in paths:
+            warnings.append(dict(path=path,code='missing-cargo-manifest',
+                                 message='No Cargo.toml beside this lockfile. Check the Cargo workspace root.'))
+    return warnings
 
 
 def collect(path,oid,git,basename,parse,limit,tree=None):

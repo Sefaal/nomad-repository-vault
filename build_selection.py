@@ -3,7 +3,7 @@ import hashlib
 import json
 import re
 from html import escape
-from prepare_projects import RECIPES
+from prepare_projects import supported_project_path
 import offline
 from vault import git
 
@@ -18,8 +18,7 @@ def choices(names, plan):
         options.append(('Go','go.mod'))
     for path in sorted(names):
         base=path.rsplit('/',1)[-1]
-        if base in RECIPES and all(re.fullmatch('[a-zA-Z0-9_.+-]+',part) and part not in ('.','..')
-                                   for part in path.split('/')):
+        if supported_project_path(path):
             options.append(({'Cargo.lock':'Rust','requirements.txt':'Python','package-lock.json':'npm'}[base],path))
     return list(dict.fromkeys(options))
 

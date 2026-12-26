@@ -58,10 +58,17 @@ def write(path,data):
     tmp.replace(path)
 
 
+def supported_project_path(project):
+    parts=project.split('/')
+    return parts[-1] in RECIPES and all(
+        re.fullmatch('[a-zA-Z0-9_.+-]+',part) and part not in ('.','..')
+        for part in parts[:-1])
+
+
 def verify(root,project,revision,offline):
     name=project.split('/')[-1]
     folder=project.split('/')[:-1]
-    if name not in RECIPES or any(not re.fullmatch('[a-zA-Z0-9_.+-]+',p) or p in ('.','..') for p in folder):
+    if not supported_project_path(project):
         raise ValueError('Unsupported directory name')
     kit=root/'kits'/hashlib.sha256(project.encode()).hexdigest()
     kit.mkdir(parents=True,exist_ok=True)

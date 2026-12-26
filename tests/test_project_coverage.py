@@ -95,3 +95,93 @@ checksum="{self.sha}"
         self.assertEqual([p['system'] for p in projects],
                          ['CMake','Gradle','Maven','.NET','pip','Go','NuGet','npm'])
         self.assertEqual(projects[-1]['handling'],'Preparation tool in ZIP')
+
+    def test_build_preflight_is_directory_specific(self):
+        from build_inventory import build_warnings
+        names=['Cargo.toml','Cargo.lock','apps/Cargo.lock','api/package.json',
+               'ui/package-lock.json','ui/tools/package.json','api/package-lock.json',
+               'my project/requirements.txt','go.mod','lib/go.mod','requirements-dev.txt']
+        result=build_warnings(iter(reversed(names)))
+        self.assertEqual([(w['path'],w['code']) for w in result],[
+            ('apps/Cargo.lock','missing-cargo-manifest'),
+            ('lib/go.mod','nested-go-module'),
+            ('my project/requirements.txt','unsupported-project-path'),
+            ('ui/package-lock.json','missing-package-json')])
+        self.assertEqual(result,build_warnings(names+names))
+        self.assertEqual(build_warnings(['ui/package.json','ui/package-lock.json',
+                                        'Cargo.toml','Cargo.lock','go.mod','a+b/requirements.txt']),[])
+
+    def test_build_preflight_export(self):
+        oid=self.tree({'ui/package-lock.json':'{}','my project/requirements.txt':'',
+                       'src/Cargo.lock':'','src/Cargo.toml':''})
+        out=io.BytesIO()
+        with patch('offline.request',side_effect=AssertionError('unexpected network')):
+            build_package.export(self.path,oid,out,lambda *args:None)
+        with ZipFile(out) as z:
+            report=json.loads(z.read('inventory.json'))
+            self.assertEqual(report['offline_build'],'untested')
+            self.assertEqual([w['code'] for w in report['build_warnings']],
+                             ['unsupported-project-path','missing-package-json'])
+            self.assertIn(b'build_warnings',z.read('BUILD-OFFLINE.txt'))
+            self.assertIn(hashlib.sha256(z.read('inventory.json')).hexdigest().encode(),z.read('SHA256SUMS'))
+
+    def test_build_preflight_html_is_escaped_and_bounded(self):
+        from build_inventory import build_warnings
+        from library import warning_panel
+        self.assertEqual(warning_panel([]),'')
+        warnings=build_warnings(['<danger>/package-lock.json']+[f'ui{i}/Cargo.lock' for i in range(30)])
+        panel=warning_panel(warnings)
+        self.assertIn('&lt;danger&gt;',panel)
+        self.assertNotIn('<danger>',panel)
+        self.assertIn('inventory.json',panel)
+        self.assertLessEqual(panel.count('<li>'),20)
+
+    def test_saved_selection_export(self):
+        import build_selection
+        oid=self.tree({'api/requirements.txt':'requests==1.0.0\n','ui/package-lock.json':'{}'})
+        names=set(git(self.path,'ls-tree','-rz','--name-only',oid).split('\0'))
+        options=build_selection.choices(names,None)
+        self.assertEqual(options,[('Python','api/requirements.txt'),('npm','ui/package-lock.json')])
+        selection=json.loads(build_selection.save(self.path,oid,
+                         dict(revision=[oid],catalog=[build_selection.signature(options)],pick=['0'])))
+        out=io.BytesIO()
+        with patch('offline.request',side_effect=AssertionError('unexpected network')):
+            build_package.export(self.path,oid,out,lambda *args:None,selection=selection)
+        with ZipFile(out) as z:
+            report=json.loads(z.read('inventory.json'))
+            self.assertEqual(report['selected_builds'],[['Python','api/requirements.txt']])
+            self.assertEqual([(w['path'],w['code']) for w in report['build_warnings']],
+                             [('ui/package-lock.json','missing-package-json')])
+            self.assertEqual(report['offline_build'],'untested')
+            self.assertIn('prepare_selected.py',z.namelist())
+            guide=z.read('BUILD-OFFLINE.txt')
+            self.assertIn('Python · api/requirements.txt'.encode(),guide)
+            self.assertNotIn(b'ui/package-lock.json',guide)
+        stale=dict(selection)
+        stale['revision']='0'*40
+        with self.assertRaises(ValueError):
+            build_package.export(self.path,oid,io.BytesIO(),lambda *args:None,selection=stale)
+
+    def test_selection_matches_supported_paths(self):
+        from prepare_projects import RECIPES, supported_project_path
+        from build_selection import choices
+        from build_inventory import build_warnings
+        rows=[('requirements.txt','Python',False),
+              ('nested/requirements.txt','Python',False),
+              ('a+b-c/requirements.txt','Python',False),
+              ('my folder/requirements.txt',None,True),
+              ('ünïcode/requirements.txt',None,True),
+              ('requirements-dev.txt',None,False)]
+        names=[path for path,_,_ in rows]
+        selected=choices(names,None)
+        flagged={w['path'] for w in build_warnings(names)
+                 if w['code']=='unsupported-project-path'}
+        for path,system,unsupported in rows:
+            recipe=path.rsplit('/',1)[-1] in RECIPES
+            if recipe:
+                self.assertEqual(supported_project_path(path),system is not None,path)
+                self.assertEqual((system,path) in selected,system is not None,path)
+                self.assertEqual(path in flagged,unsupported,path)
+            else:
+                self.assertNotIn(path,{p for _,p in selected},path)
+                self.assertNotIn(path,flagged,path)

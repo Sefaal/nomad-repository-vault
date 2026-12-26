@@ -119,6 +119,8 @@ Skip this step if a saved release already meets your needs. Vault never compiles
 | Incomplete | Inspect the missing items and retry supported downloads. Some may be specific to other platforms. |
 | Preparation required | Prepare and test the selected project on your development computer. |
 
+Review [build warnings](docs/OFFLINE_BUILD_WARNINGS.md) for missing manifests, unsupported folder names and nested Go modules. The ZIP’s `inventory.json` includes warnings for all detected projects, even those you did not select.
+
 Zero outstanding Arduino ZIPs covers matched libraries only. A complete release download says nothing about whether the source compiles offline.
 
 ## Search and AI
