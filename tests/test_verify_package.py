@@ -15,6 +15,10 @@ import unittest
 import warnings
 import zipfile
 import zlib
+try:
+    import lzma  # optional CPython extension, absent on minimal builds
+except ImportError:
+    lzma = None
 from pathlib import Path
 from unittest import mock
 
@@ -217,6 +221,34 @@ def make_streamed_zip(temp: str) -> Path:
     return make_zip(Path(temp) / 'streamed.zip',
                     {'café folder/空.txt': b'', 'big file.bin': payload},
                     compression=zipfile.ZIP_DEFLATED)
+
+
+def invalid_utf8_name_zip(path: Path, flag_local: bool,
+                          flag_central: bool) -> Path:
+    """Build a clean one-member ZIP and replace the stored name of
+    member ``a.txt`` with a same-length run of bytes that is not valid
+    UTF-8 (same length, so all header offsets stay valid), re-flagging
+    the UTF-8 bit per header when requested.
+
+    CPython's ``zipfile`` refuses to write such a name, so the archive
+    is crafted after the fact.  Only the requested headers are patched:
+    flagging both covers the central-directory decode path, while
+    ``flag_local`` alone leaves the central directory clean so the
+    failure surfaces when the member is opened instead.
+    """
+    zp = make_zip(path, {'a.txt': b'A\n'})
+    raw = bytearray(zp.read_bytes())
+    bad = b'\xff\xfe\xfd\xfc\xfb'
+    idx = raw.find(b'PK\x03\x04')
+    if flag_local:
+        raw[idx + 30:idx + 35] = bad
+        raw[idx + 6:idx + 8] = (0x0800).to_bytes(2, 'little')
+    idx = raw.find(b'PK\x01\x02')
+    if flag_central:
+        raw[idx + 46:idx + 51] = bad
+        raw[idx + 8:idx + 10] = (0x0800).to_bytes(2, 'little')
+    zp.write_bytes(bytes(raw))
+    return zp
 
 
 class VerifyPackage(unittest.TestCase):
@@ -2219,38 +2251,51 @@ class ZipPackageTests(unittest.TestCase):
 
     def test_zip_invalid_utf8_flagged_name_exit_two(self):
         """A member name containing invalid UTF-8 bytes with the UTF-8
-        flag (bit 0x0800) set is rejected with exit 2, valid JSON, and
-        no traceback."""
+        flag (bit 0x0800) set is rejected with exit 2, valid JSON, no
+        traceback, and a diagnostic attributed to the corrupt member
+        name -- never to the manifest, whose content is well-formed."""
         with tempfile.TemporaryDirectory() as temp:
-            zp = Path(temp) / 'badutf.zip'
-            with zipfile.ZipFile(zp, 'w') as zf:
-                zf.writestr('a.txt', b'A\n')
-                zf.writestr('SHA256SUMS', digest(b'A\n') + '  a.txt\n')
-            raw = bytearray(zp.read_bytes())
-            bad = b'\xff\xfe\xfd\xfc\xfb'  # 5 bytes, invalid UTF-8
-            # Patch local header: replace name, set UTF-8 flag.
-            idx = raw.find(b'PK\x03\x04')
-            self.assertGreaterEqual(idx, 0)
-            nlen = int.from_bytes(raw[idx + 26:idx + 28], 'little')
-            self.assertEqual(nlen, 5)
-            raw[idx + 30:idx + 30 + nlen] = bad
-            raw[idx + 6:idx + 8] = (int.from_bytes(raw[idx + 6:idx + 8], 'little')
-                                    | 0x0800).to_bytes(2, 'little')
-            # Patch central header: replace name, set UTF-8 flag.
-            idx = raw.find(b'PK\x01\x02')
-            self.assertGreaterEqual(idx, 0)
-            nlen = int.from_bytes(raw[idx + 28:idx + 30], 'little')
-            self.assertEqual(nlen, 5)
-            raw[idx + 46:idx + 46 + nlen] = bad
-            raw[idx + 8:idx + 10] = (int.from_bytes(raw[idx + 8:idx + 10], 'little')
-                                     | 0x0800).to_bytes(2, 'little')
-            zp.write_bytes(bytes(raw))
+            zp = invalid_utf8_name_zip(Path(temp) / 'badutf.zip',
+                                       flag_local=True, flag_central=True)
             proc = run_cli(str(zp), '--json')
         self.assertEqual(proc.returncode, 2, proc.stderr + proc.stdout)
         doc = json.loads(proc.stdout)
         self.assertEqual(doc['exit_code'], 2)
         self.assertEqual(doc['status'], 'error')
         self.assertNotIn('Traceback', proc.stderr)
+        self.assertIn('corrupt ZIP member', doc['error'])
+        self.assertNotIn('manifest', doc['error'])
+
+    def test_zip_invalid_utf8_flagged_local_name_exit_two(self):
+        """A UTF-8-flagged *local* header name with invalid bytes (the
+        central directory stays clean, so the failure surfaces when the
+        member is opened rather than at archive construction) is still
+        rejected with exit 2 and a corrupt-member diagnostic, never
+        mislabeled as a manifest problem."""
+        with tempfile.TemporaryDirectory() as temp:
+            zp = invalid_utf8_name_zip(Path(temp) / 'badutf.zip',
+                                       flag_local=True, flag_central=False)
+            proc = run_cli(str(zp), '--json')
+        self.assertEqual(proc.returncode, 2, proc.stderr + proc.stdout)
+        doc = json.loads(proc.stdout)
+        self.assertEqual(doc['exit_code'], 2)
+        self.assertEqual(doc['status'], 'error')
+        self.assertNotIn('Traceback', proc.stderr)
+        self.assertIn('corrupt ZIP member', doc['error'])
+        self.assertNotIn('manifest', doc['error'])
+
+    def test_zip_valid_utf8_member_name_verifies_clean(self):
+        """A UTF-8-flagged member name with *valid* UTF-8 bytes is a
+        normal, accepted member: the strict codec failure must never
+        fire for well-formed names."""
+        with tempfile.TemporaryDirectory() as temp:
+            zp = make_zip(Path(temp) / 'cafe.zip', {'café.txt': b'C\n'})
+            proc = run_cli(str(zp), '--json')
+        self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+        doc = json.loads(proc.stdout)
+        self.assertEqual(doc['status'], 'clean')
+        self.assertEqual(doc['summary']['passed'], 1)
+        self.assertEqual(doc['summary']['errors'], 0)
 
     def test_zip_mixed_symlink_missing_mismatch_precedence(self):
         """A single ZIP can carry error-level and failure-level findings
@@ -2512,6 +2557,65 @@ class ZipVerifierInProcessTests(unittest.TestCase):
         self.assertEqual(report.status, 'clean')
         self.assertEqual(report.summary['bytes_hashed'], 20)
 
+    def test_total_bytes_limit_exact_boundary_utf8_two_files(self):
+        """Two distinct listed files (one with a UTF-8 name): the exact
+        total of encoded SHA256SUMS bytes plus both payloads must pass;
+        one byte less must raise.  Reversing the physical payload order
+        in the archive preserves both outcomes.  bytes_hashed excludes
+        the manifest."""
+        verifier = self._verifier()
+        payload_a = b'AA'
+        payload_b = b'BB'
+        name_utf8 = 'café.txt'
+        name_plain = 'plain.txt'
+
+        def _exact_total(members: dict) -> int:
+            manifest = ''.join(
+                digest(data) + '  ' + name + '\n'
+                for name, data in members.items()
+                if name != 'SHA256SUMS')
+            return (len(manifest.encode('utf-8'))
+                    + sum(len(data) for name, data in members.items()
+                          if name != 'SHA256SUMS'))
+
+        with tempfile.TemporaryDirectory() as temp:
+            # --- order 1: UTF-8 file first ---
+            members1 = {name_utf8: payload_a, name_plain: payload_b}
+            zp1 = make_zip(Path(temp) / 'pkg1.zip', members1)
+            total1 = _exact_total(members1)
+            self.assertLess(total1, 8192, 'fixture must stay under 8 KiB')
+
+            report1 = verifier.verify_package(
+                str(zp1), max_total_bytes=total1)
+            self.assertEqual(report1.exit_code, 0)
+            self.assertEqual(report1.status, 'clean')
+            self.assertEqual(report1.summary['bytes_hashed'],
+                             len(payload_a) + len(payload_b))
+
+            with self.assertRaisesRegex(verifier.VerifyError,
+                                       r'total decompressed limit'):
+                verifier.verify_package(
+                    str(zp1), max_total_bytes=total1 - 1)
+
+            # --- order 2: plain file first (reversed physical order) ---
+            members2 = {name_plain: payload_b, name_utf8: payload_a}
+            zp2 = make_zip(Path(temp) / 'pkg2.zip', members2)
+            total2 = _exact_total(members2)
+            self.assertEqual(total1, total2,
+                             'total must be order-independent')
+
+            report2 = verifier.verify_package(
+                str(zp2), max_total_bytes=total2)
+            self.assertEqual(report2.exit_code, 0)
+            self.assertEqual(report2.status, 'clean')
+            self.assertEqual(report2.summary['bytes_hashed'],
+                             len(payload_a) + len(payload_b))
+
+            with self.assertRaisesRegex(verifier.VerifyError,
+                                       r'total decompressed limit'):
+                verifier.verify_package(
+                    str(zp2), max_total_bytes=total2 - 1)
+
     def test_streamed_payload_reads_bounded_by_chunk_size(self):
         """A large fixture alone does not prove bounded memory: assert the
         ~16 MiB regression payload is read in bounded CHUNK_SIZE reads at
@@ -2644,6 +2748,75 @@ class ZipVerifierInProcessTests(unittest.TestCase):
                                        r'cannot be read'):
                 verifier.verify_package(str(zp))
 
+    def test_eof_error_maps_to_corrupt_member(self):
+        with tempfile.TemporaryDirectory() as temp:
+            verifier, zp, flaky_open = self._corrupt_open_archive(
+                temp, EOFError)
+            with mock.patch.object(zipfile.ZipFile, 'open', flaky_open):
+                report = verifier.verify_package(str(zp))
+        self.assertEqual(report.exit_code, 2)
+        reasons = {(f['path'], f['reason']) for f in report.findings}
+        self.assertIn(('data.txt', 'corrupt-member'), reasons)
+
+    def test_eof_error_in_manifest_maps_to_verify_error(self):
+        verifier = self._verifier()
+        with tempfile.TemporaryDirectory() as temp:
+            zp = make_zip(Path(temp) / 'pkg.zip', {'data.txt': b'x\n'})
+            real_open = zipfile.ZipFile.open
+
+            def manifest_eof(self_zf, name, *args, **kwargs):
+                if name == 'SHA256SUMS':
+                    raise EOFError(
+                        'Compressed file ended before the end-of-data '
+                        'marker was reached')
+                return real_open(self_zf, name, *args, **kwargs)
+
+            with mock.patch.object(zipfile.ZipFile, 'open', manifest_eof):
+                with self.assertRaisesRegex(verifier.VerifyError,
+                                           r'cannot be read'):
+                    verifier.verify_package(str(zp))
+
+    @unittest.skipUnless(lzma is not None,
+                         'lzma module not available in this build')
+    def test_lzma_error_maps_to_corrupt_member(self):
+        verifier = self._verifier()
+        with tempfile.TemporaryDirectory() as temp:
+            zp = self._lzma_corrupt_zip(temp, 'data.bin')
+            report = verifier.verify_package(str(zp))
+        self.assertEqual(report.exit_code, 2)
+        reasons = {(f['path'], f['reason']) for f in report.findings}
+        self.assertIn(('data.bin', 'corrupt-member'), reasons)
+
+    @unittest.skipUnless(lzma is not None,
+                         'lzma module not available in this build')
+    def test_lzma_error_in_manifest_maps_to_verify_error(self):
+        verifier = self._verifier()
+        with tempfile.TemporaryDirectory() as temp:
+            zp = self._lzma_corrupt_zip(temp, 'SHA256SUMS')
+            with self.assertRaisesRegex(verifier.VerifyError,
+                                       r'cannot be read'):
+                verifier.verify_package(str(zp))
+
+    def _lzma_corrupt_zip(self, temp: str, corrupt_member: str) -> Path:
+        """An lzma archive whose *corrupt_member* carries a genuinely
+        damaged lzma stream: a raw read fails with lzma.LZMAError while
+        the archive structure and the other member stay intact."""
+        payload = b'0123456789abcdef' * 40
+        manifest = digest(payload) + '  data.bin\n'
+        zp = Path(temp) / 'pkg.zip'
+        with zipfile.ZipFile(zp, 'w', compression=zipfile.ZIP_LZMA) as zf:
+            zf.writestr('data.bin', payload)
+            zf.writestr('SHA256SUMS', manifest)
+        zp.write_bytes(zip_corrupt_member_data(
+            zp.read_bytes(), corrupt_member, 4, 8))
+        with zipfile.ZipFile(zp) as zf:
+            self.assertEqual(sorted(zf.namelist()),
+                             ['SHA256SUMS', 'data.bin'])
+            with self.assertRaises(lzma.LZMAError):
+                with zf.open(corrupt_member) as fh:
+                    fh.read()
+        return zp
+
     def test_zip_progress_callback_monotonic_stable_complete(self):
         """Public progress callback on a valid multi-member ZIP (an
         empty file, a nested file, and a top-level file): the
@@ -2735,6 +2908,46 @@ class ZipVerifierInProcessTests(unittest.TestCase):
         # not be reported as processed==total.
         self.assertEqual(events, [(1, 2)])
         self.assertNotIn((2, 2), events)
+
+    def test_zip_invalid_utf8_flagged_name_raises_verify_error(self):
+        """A UTF-8-flagged member name with invalid bytes (both
+        headers flagged, so the failure surfaces at archive
+        construction) must surface as VerifyError -- the documented
+        API failure -- not as a raw UnicodeDecodeError leaking to the
+        caller."""
+        verifier = self._verifier()
+        with tempfile.TemporaryDirectory() as temp:
+            zp = invalid_utf8_name_zip(Path(temp) / 'badutf.zip',
+                                       flag_local=True, flag_central=True)
+            with self.assertRaises(verifier.VerifyError) as cm:
+                verifier.verify_package(str(zp))
+        self.assertNotIsInstance(cm.exception, UnicodeDecodeError)
+        self.assertIn('corrupt ZIP member', str(cm.exception))
+
+    def test_zip_invalid_utf8_flagged_local_name_raises_verify_error(self):
+        """Same contract when only the *local* header name is invalid:
+        the failure surfaces when the member is opened, still as
+        VerifyError (a corrupt member name), never as a raw
+        UnicodeDecodeError."""
+        verifier = self._verifier()
+        with tempfile.TemporaryDirectory() as temp:
+            zp = invalid_utf8_name_zip(Path(temp) / 'badutf.zip',
+                                       flag_local=True, flag_central=False)
+            with self.assertRaises(verifier.VerifyError) as cm:
+                verifier.verify_package(str(zp))
+        self.assertNotIsInstance(cm.exception, UnicodeDecodeError)
+        self.assertIn('corrupt ZIP member', str(cm.exception))
+
+    def test_zip_valid_utf8_member_name_verifies_clean(self):
+        """A UTF-8-flagged member name with *valid* UTF-8 bytes is a
+        normal, accepted member: the strict codec failure must never
+        fire for well-formed names."""
+        verifier = self._verifier()
+        with tempfile.TemporaryDirectory() as temp:
+            zp = make_zip(Path(temp) / 'cafe.zip', {'café.txt': b'C\n'})
+            report = verifier.verify_package(str(zp))
+        self.assertEqual(report.exit_code, 0)
+        self.assertEqual(report.status, 'clean')
 
 
 class OfflineExporterZipIntegrationTests(unittest.TestCase):

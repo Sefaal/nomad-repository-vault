@@ -61,6 +61,10 @@ import sys
 import time
 import zipfile
 import zlib
+try:
+    import lzma  # optional CPython extension, absent on minimal builds
+except ImportError:
+    lzma = None
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
@@ -91,6 +95,19 @@ MAX_LINE_BYTES = 64 * 1024  # 64 KiB maximum manifest line, line ending included
 # crashing mid-read with an uncaught exception.
 SUPPORTED_ZIP_COMPRESSION = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED,
                              zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA)
+
+# Exceptions that can escape a member read or the manifest read and
+# must be caught at those boundaries instead of crashing the verifier
+# mid-stream: structural and I/O failures, an encrypted member that
+# slips past the flag pre-check, an unsupported codec, a corrupt
+# deflate stream, a stream that ends before its declared size, and a
+# corrupt lzma stream (lzma is an optional CPython extension, so it is
+# only listed on builds that ship it).
+_ZIP_STREAM_ERRORS: Tuple[type, ...] = (zipfile.BadZipFile, OSError,
+                                        RuntimeError, NotImplementedError,
+                                        zlib.error, EOFError)
+if lzma is not None:
+    _ZIP_STREAM_ERRORS = _ZIP_STREAM_ERRORS + (lzma.LZMAError,)
 
 _HEX64 = re.compile(r'^[0-9a-f]{64}$')
 _CONTROL_RE = re.compile(r'[\x00-\x1f\x7f-\x9f]')  # C0, DEL, C1 control chars
@@ -526,7 +543,17 @@ def _hash_zip_member(zf: zipfile.ZipFile, name: str, *,
     """
     h = hashlib.sha256()
     nbytes = 0
-    with zf.open(name, 'r') as fh:
+    try:
+        fh = zf.open(name, 'r')
+    except UnicodeDecodeError as exc:
+        # A UTF-8-flagged local file header name whose stored bytes
+        # are not valid UTF-8 decodes strictly when the member is
+        # opened; report it as a corrupt member name, not as a
+        # manifest problem.
+        raise VerifyError(
+            f'corrupt ZIP member name for {name!r}: header name is not '
+            'valid UTF-8') from exc
+    with fh:
         while True:
             chunk = fh.read(CHUNK_SIZE)
             if not chunk:
@@ -592,6 +619,14 @@ def _verify_zip(path: str,
         zf = zipfile.ZipFile(path)
     except zipfile.BadZipFile as exc:
         raise VerifyError(f'package archive is not a readable ZIP file: {exc}')
+    except UnicodeDecodeError as exc:
+        # A UTF-8-flagged (general-purpose bit 11) member name whose
+        # stored bytes are not valid UTF-8 raises a strict codec error
+        # while the central directory is parsed.  That is a corrupt
+        # member name, never a problem with the manifest content.
+        raise VerifyError(
+            'corrupt ZIP member name: stored member name is not valid '
+            'UTF-8') from exc
     except OSError as e:
         raise VerifyError(f'package archive cannot be read: {e.strerror or e}')
     with zf:
@@ -677,8 +712,13 @@ def _verify_zip(path: str,
             with zf.open(MANIFEST_NAME, 'r') as fh:
                 expected = _parse_manifest(
                     _BoundedStream(fh, max_entry_bytes, budget))
-        except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError,
-                zlib.error) as e:
+        except (UnicodeDecodeError, *_ZIP_STREAM_ERRORS) as e:
+            # UnicodeDecodeError covers a UTF-8-flagged SHA256SUMS
+            # member name with invalid bytes; _parse_manifest converts
+            # its own content decode errors into VerifyError already.
+            # _ZIP_STREAM_ERRORS covers the decompression and stream
+            # failures (corrupt deflate or lzma data, premature end,
+            # unsupported codec) that surface from the member read.
             raise VerifyError(f'SHA256SUMS cannot be read: {e}')
         if not expected:
             raise VerifyError('SHA256SUMS manifest has no entries')
@@ -742,12 +782,15 @@ def _verify_zip(path: str,
                         actual, nbytes = _hash_zip_member(
                             zf, name,
                             max_entry_bytes=max_entry_bytes, budget=budget)
-                    except (zipfile.BadZipFile, OSError, RuntimeError,
-                            NotImplementedError, zlib.error) as e:
-                        # RuntimeError covers encrypted members that slipped
-                        # past the flag-bit pre-check; NotImplementedError
-                        # covers unsupported compression methods the same
-                        # way; zlib.error covers a corrupt deflate stream.
+                    except _ZIP_STREAM_ERRORS as e:
+                        # _ZIP_STREAM_ERRORS covers the failures that
+                        # can escape a member read: RuntimeError for
+                        # encrypted members that slipped past the
+                        # flag-bit pre-check, NotImplementedError for
+                        # unsupported compression methods, zlib.error
+                        # for a corrupt deflate stream, lzma.LZMAError
+                        # for a corrupt lzma stream, and EOFError for a
+                        # stream that ends before its declared size.
                         # All must degrade to a finding, not a crash.
                         errors.append(_finding(name, 'corrupt-member',
                                                str(e) or 'member cannot be read'))

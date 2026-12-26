@@ -102,7 +102,7 @@ The same strict `SHA256SUMS` rules apply, with the manifest read from inside the
 * symbolic links — `listed member is a symbolic link; links are rejected for this format` or `unlisted symbolic link; links are rejected for this format`
 * special files such as FIFOs, sockets and device nodes — `listed member is a special file` or `unlisted special file in archive`
 * encrypted members — `listed member is encrypted; plaintext is required` or `unlisted member is encrypted; plaintext is required`. The manifest member must be plaintext or the run aborts.
-* unsafe names — empty, containing an empty or dot path component, or escaping the archive via `..`. A raw member name that carries an embedded NUL byte is unsafe too: `item\x00tail` truncates to `item`, so it presents exactly like the listed member `item` and its digest matches (a pre-fix check verified such an archive clean). The NUL makes the identity ambiguous, so the member is skipped and the verdict is forced to `error` (exit 2), whether or not it is listed in the manifest.
+* unsafe names — empty, containing a backslash, an absolute or UNC-style path, a drive letter, alternate data stream syntax, a control character, an empty or dot path component, or escaping the archive via `..`. A raw member name that carries an embedded NUL byte is unsafe too: `item\x00tail` truncates to `item`, so it presents exactly like the listed member `item` and its digest matches (a pre-fix check verified such an archive clean). The NUL makes the identity ambiguous, so the member is skipped and the verdict is forced to `error` (exit 2), whether or not it is listed in the manifest.
 * duplicate member names — a name that appears more than once is a `duplicate-member` finding; duplicates invalidate verification, so no copy is trusted. A duplicated `SHA256SUMS` manifest member is a hard error before any payload is read.
 * file–directory conflicts — a regular file must not also name a directory, i.e. one path is both a file and the parent of another member (file `a` next to file `a/b`). This is a `file-directory-conflict` finding (exit 2). Sharing a prefix is not a conflict: file `a` next to file `ab/c` verifies clean.
 
@@ -134,6 +134,7 @@ ZIP-specific messages that abort the run (exit 2):
 | `SHA256SUMS member uses an unsupported compression method …` | The manifest is not stored, deflate, bzip2, or lzma. |
 | `… exceeds the 2147483648-byte per-member limit` | A member inflates past the per-member bound. |
 | `archive exceeds the 10737418240-byte total decompressed limit` | All members combined exceed the total bound. |
+| `corrupt ZIP member name: stored member name is not valid UTF-8` (or `…name for …: header name is not valid UTF-8`) | A UTF-8-flagged (general-purpose bit 11) member name whose stored bytes are not valid UTF-8; the name is corrupt, not a problem with the manifest. |
 
 Per-member findings in the JSON document (exit 2 unless noted):
 
@@ -144,7 +145,7 @@ Per-member findings in the JSON document (exit 2 unless noted):
 | `encrypted-member` | `… encrypted; plaintext is required` |
 | `unsupported-compression` | `… uses an unsupported compression method` (stored, deflate, bzip2, and lzma are the supported methods) |
 | `duplicate-member` | `member appears more than once in the archive`; duplicates invalidate verification and no copy is trusted |
-| `unsafe-name` | `member name is empty`, `contains an empty or dot path component`, `escapes the archive via ..`, or `member name contains an embedded NUL byte in the raw archive header; the stored name is truncated and ambiguous` (the member is skipped and the verdict forced to error) |
+| `unsafe-name` | `member name is empty`, `member name contains a backslash`, `member name is an absolute or UNC-style path`, `member name is drive-qualified`, `member name contains alternate data stream syntax`, `member name contains a control character`, `member name contains an empty or dot path component`, `member name escapes the archive via ..`, or `member name contains an embedded NUL byte in the raw archive header; the stored name is truncated and ambiguous` (the member is skipped and the verdict forced to error) |
 | `file-directory-conflict` | `a regular file must not also name a directory: it is the parent of another member in the same archive` (file `a` next to `a/b`) |
 | `corrupt-member` | A listed member cannot be decompressed or read |
 | `checksum-mismatch` | `expected …, actual …` (exit 1) |
