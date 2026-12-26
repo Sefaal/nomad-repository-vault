@@ -108,7 +108,7 @@ Skip this step if a saved release already meets your needs. Vault never compiles
 
 ![Three detected build options with only tools/requirements.txt selected and saved for this revision](docs/images/builds.png)
 
-3. Choose **Download offline build package**. Extract it into a fresh folder on a separate development computer. [Verify the extracted files](docs/VERIFY.md) with the optional offline checker or use the checksum commands in `BUILD-OFFLINE.txt`. Review the guide, source and scripts. Only run trusted code. The first preparation may require Python 3, Docker, internet access and several GB per target.
+3. Choose **Download offline build package**. On a separate development computer, [verify the ZIP before extracting it](docs/VERIFY.md) with the optional offline checker. If the check passes, extract the package into a fresh folder. You can also verify an extracted folder. Review the guide, source and scripts. Only run trusted code. The first preparation may require Python 3, Docker, internet access and several GB per target.
 4. Follow the package guide for your project. Supported helpers cover selected PlatformIO, Go, Python, npm and Rust projects. Test again with networking disabled. Keep the prepared folder, toolchains, output and any flashing tools.
 5. Under **View offline test results**, open the resulting `report.json` in your browser. Vault compares the revision locally without uploading the report. A pass covers only the target and environment tested.
 
@@ -222,7 +222,15 @@ In **Settings**, choose shared or dedicated storage and set a Vault limit, free-
 
 ## Development and feedback
 
-The [offline build exporter](build_package.py) writes a root-level `SHA256SUMS` covering every other file in the ZIP. After extraction, run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS from the package root. This checks consistency with the included manifest. It cannot establish who created the package. The [recovery ZIP](RESTORE.md) uses `manifest.json` for the Git bundle instead.
+The [offline build exporter](build_package.py) writes a root-level `SHA256SUMS` covering every other file in the ZIP. From a trusted Repository Vault checkout, use Python 3.10 or newer to check the ZIP without extracting it. Replace the example path with your download.
+
+```sh
+python3 -I -B scripts/verify_package.py "/path/to/package.zip"
+```
+
+The same command accepts the path to an extracted folder. See the [verification guide](docs/VERIFY.md) for exit codes, limits and JSON output.
+
+Alternatively, after extraction, run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS from the package root. These checks verify consistency with the included manifest. They cannot establish who created the package. The [recovery ZIP](RESTORE.md) uses `manifest.json` for the Git bundle instead.
 
 For local tests, use Python 3.12, Git and OpenSSL. No pip packages are required. Use a temporary filesystem with several GB free so the storage checks can run. The second command also needs a Linux Docker host and internet access for uncached image and package downloads.
 
