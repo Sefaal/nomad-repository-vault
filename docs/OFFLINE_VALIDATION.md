@@ -54,6 +54,52 @@ vault_offline_check rust_check
 vault_offline_check python_check
 ```
 
+## Run all checks with one command
+
+The combined runner executes any subset of the five checks sequentially.
+It uses the same prerequisites as the individual checks above.
+
+```bash
+# All five checks (default order: fixture, go, npm, rust, python)
+python3 -IB scripts/offline_checks/run_checks.py
+
+# A subset, in the order you list them
+python3 -IB scripts/offline_checks/run_checks.py fixture go
+```
+
+Choose from `fixture`, `go`, `npm`, `rust` and `python`. The runner validates
+the entire list before starting. Each check runs from the checkout root.
+
+### Pass requirements and exit codes
+
+A check passes only when its child process exits with status 0 **and**
+prints a standalone `PASS` line on standard output.
+
+| Runner exit code | Meaning |
+| --- | --- |
+| 0 | Every selected check passed. |
+| 1 | One or more checks failed, timed out, or produced no `PASS` line. |
+| 2 | Invalid arguments, including unknown or duplicate names. No checks ran. |
+
+Each check has a 600-second timeout. Remaining checks still run after a
+failure. A later success cannot clear an earlier failure.
+
+### Temporary storage
+
+The runner sets each child’s `HOME` and `TMPDIR` to a fresh private directory
+and `CARGO_HOME` to its `cargo-home` subdirectory. The Rust check uses a
+separate temporary Cargo home for the build. The runner removes the scratch
+directory after each check, including failed checks.
+
+### Limits
+
+As noted in [Interpret the results](#interpret-the-results), these checks
+validate only the small local fixtures described in the table above. They
+do not cover Docker image restoration, arbitrary third-party projects, or
+architectures other than the tested host. See
+[package verification](VERIFY.md) and
+[offline build warnings](OFFLINE_BUILD_WARNINGS.md).
+
 ## Interpret the results
 
 The fixture self-test creates a disposable Git commit and verifies its
