@@ -2,6 +2,9 @@
 !app.py
 !VERSION
 !dashboard.py
+!scripts/
+scripts/*
+!scripts/vault_readiness.py
 !storage.py
 !vault.py
 !RESTORE.md

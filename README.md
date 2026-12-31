@@ -101,6 +101,11 @@ Cleanup removes an older version only after both newer versions in its family pa
 
 ## Prepare an offline build
 
+Expand a saved repository and choose **How to test offline** in the
+**Offline readiness** panel. The badge summarizes saved evidence. You still
+need to test the project on a separate computer before relying on it.
+See the [readiness guide](docs/REPOSITORY_READINESS.md) for each state.
+
 Skip this step if a saved release already meets your needs. Vault never compiles archived code on the N.O.M.A.D. server.
 
 1. Open **Offline builds**. Review detected build files, missing inputs and cached packages. Use **Check dependencies** or **Recheck libraries** when offered. Vault can cache supported npm lockfile packages, Arduino libraries, PyPI archives pinned in `uv.lock` and checksummed Rust crates. External Git libraries, SDKs, system packages, compilers and indirect dependencies may still need internet access.

@@ -157,8 +157,6 @@ def build_document(dashboard, vault_readiness):
         + '<div class="line"><h2>Repositories</h2><small>sample rows · controls disabled</small></div>'
         + '<div id="repo-list">' + ''.join(cards) + '</div>')
     doc = dashboard.page(body, home=True)
-    # Inline the readiness styles through the existing page style block.
-    doc = doc.replace('</style>', vault_readiness.STYLES.rstrip() + '\n    </style>', 1)
     # Restrictive CSP: no scripts, no forms, no navigation, no external fetches.
     doc = doc.replace('<title>Repository Vault</title>',
                       '<title>Repository Vault · Sample preview</title>\n'

@@ -4,7 +4,8 @@ from pathlib import Path
 from urllib.parse import urlencode
 from datetime import datetime, timezone
 from html import escape
-from progress import readiness_html, coverage_html, render, scheduled_wait
+from scripts import vault_readiness
+from progress import coverage_html, render, scheduled_wait
 from activity import suggestion
 
 
@@ -34,7 +35,7 @@ def recommendation(row, fields):
 
 
 def dashboard(rows, token, hours, budget, warning, query, panel, model, reader_enabled, positions=None):
-    csrf = f'<input type="hidden" name="csrf" value="{token}">'
+    csrf = f'<input type="hidden" name="csrf" value="{escape(token)}">'
     cards = []
     total = saved = 0
     for row, size in rows:
@@ -51,12 +52,9 @@ def dashboard(rows, token, hours, budget, warning, query, panel, model, reader_e
         if row['last']:
             title = f'<a href="/repo/{row["id"]}">{title}</a>'
             actions = f"""<form method="post" action="/check">{fields}
-              <button class="secondary" {disabled}>Check for updates</button></form>
-              <form method="post" action="/export">{fields}<button class="secondary">Download recovery ZIP</button></form>"""
+              <button class="secondary" {disabled}>Check for updates</button></form>"""
             actions += f'<a class="button secondary" href="/repo/{row["id"]}?tab=build">Offline builds</a>'
             actions += f'<a class="button secondary" href="/repo/{row["id"]}?tab=releases">Releases</a>'
-            if re.search(r'\b[1-9]\d* pending',row['coverage'] or ''):
-                actions += f'<form method="post" action="/releases">{fields}<button class="secondary" {disabled}>Resume releases</button></form>'
             if row['packages'] and row['packages'].endswith('packages cached'):
                 actions += f'<form method="post" action="/packages">{fields}<button class="secondary">npm package ZIP</button></form>'
             if row['comparison']:
@@ -100,9 +98,10 @@ def dashboard(rows, token, hours, budget, warning, query, panel, model, reader_e
           <details class="repo-row" data-state="{state}" data-size="{size}" data-last="{escape(str(row['last'] or ''))}">
           <summary><span class="repo-name">{title}</span>
           <span class="repo-meta">{size/1048576:,.2f} MiB · <b class="{'warn' if attention or update else 'ok'}">{escape(badge)}</b></span>
+          {vault_readiness.badge_html(row, state=="busy")}
           {transfer}</summary>
           {result}{note}<p>{status} · {size/1048576:,.2f} MiB</p>
-          {readiness_html(row) if row['last'] and not busy else ''}
+          {vault_readiness.panel_html(row, token, state=="busy", include_badge=False)}
           <p>{escape(row["packages"] or "")}</p>
           <p>{escape(row["arduino"] or "")}</p>
            {coverage_html(row['coverage']) if row['last'] else ''}
@@ -242,7 +241,7 @@ def page(content, *, home=False):
     @media(max-width:720px){.topic-actions>.line{grid-template-columns:minmax(0,1fr)}}
     a.entry:hover{text-decoration:underline} .readme{white-space:pre-wrap;overflow-wrap:anywhere}
     .actions>*{min-width:0;max-width:100%}
-    </style></head><body><main>
+    """ + (vault_readiness.STYLES if home else "") + """</style></head><body><main>
 """ + content + f"</main><footer>Repository Vault v{escape(VERSION)}</footer></body></html>"
 
 def when(value):

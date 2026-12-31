@@ -79,6 +79,9 @@ try:
     else:
         assert b'of 2 GB' in page
         assert b'example/fixture.git' in page and b'Automatic updates off' in page
+        assert b'How to test offline' in page and b'BUILD-OFFLINE.txt' in page
+        assert b'NOMAD AI indexing' in page and page.count(b'action="/export"')==1
+        assert not pathlib.Path('/app/scripts/preview_readiness.py').exists()
         import json,hashlib
         endpoint='/api/v1/repos/'+rid
         headers={'Authorization':'Bearer '+reader_token}

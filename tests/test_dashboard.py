@@ -107,6 +107,32 @@ class DashboardTests(unittest.TestCase):
         with self.app.db() as c:
             self.assertEqual(c.execute("SELECT count(*) FROM repos").fetchone()[0], 2)
 
+    def test_saved_readiness_and_actions(self):
+        self.request("/add", csrf=self.app.TOKEN, url="https://github.com/example/demo", hours=24)
+        with self.app.db() as db:
+            db.execute("UPDATE repos SET status='Archived', job=NULL, automatic=0, last=?, coverage=?, deep_index=1, index_rev='rev'",
+                       ("20261201T090000Z", "Rust · 2 crates saved · 1 outstanding · GitHub · 3 pending"))
+        status, page = self.request()
+        self.assertEqual(status, 200)
+        self.assertIn(b'data-state="attention"', page)
+        self.assertIn(b'Offline \xc2\xb7 Blocked', page)
+        for marker in (b'class="rv-readiness-badge ', b'<h3>Offline readiness</h3>',
+                       b'How to test offline', b'BUILD-OFFLINE.txt', b'Review for NOMAD',
+                       b'action="/export"', b'action="/releases"', b'action="/schedule"'):
+            self.assertEqual(page.count(marker), 1, marker)
+        self.assertIn(b'Leave the Vault server connected', page)
+        self.assertIn(b'View offline test results', page)
+
+    def test_busy_and_unsaved_readiness(self):
+        self.request("/add", csrf=self.app.TOKEN, url="https://github.com/example/demo", hours=24)
+        for status, stamp, label in (("Syncing", "20261201T090000Z", "busy"), ("Failed", "", "unsaved")):
+            with self.app.db() as db:
+                db.execute("UPDATE repos SET status=?, last=?, automatic=0, coverage='Rust · GitHub · 3 pending'", (status, stamp))
+            page = self.request()[1].decode()
+            self.assertIn('class="rv-readiness-badge vr vr-'+label+'"', page)
+            for control in ('action="/export"', 'action="/releases"', 'How to test offline'):
+                self.assertNotIn(control, page)
+
     def test_offline_recovery(self):
         url = "https://github.com/example/project.git"
         token = self.app.TOKEN

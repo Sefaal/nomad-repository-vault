@@ -176,12 +176,14 @@ def badge_html(row, busy=False):
             f'aria-label="Offline readiness · {label}">Offline · {label}</span>')
 
 
-def panel_html(row, csrf, busy=False):
+def panel_html(row, csrf, busy=False, *, include_badge=True):
     info = assess(row, busy)
     parts = ['<section class="rv-readiness vr-panel"><h3>Offline readiness</h3>',
-             badge_html(row, busy)]
+             badge_html(row, busy) if include_badge else ""]
     if info['state'] in ('busy', 'unsaved'):
-        return ''.join(parts) + '</section>'
+        message = ('Wait for the current update to finish.' if busy else
+                   'Complete the first download to check offline availability.')
+        return ''.join(parts) + '<p>' + message + '</p></section>'
     rid = row['id'] if 'id' in row.keys() else None
     valid = isinstance(rid, str) and re.fullmatch('[a-f0-9]{32}', rid)
     url = row['url'] if 'url' in row.keys() else ''
@@ -190,11 +192,28 @@ def panel_html(row, csrf, busy=False):
     parts.extend(['<dl>', '<dt>'+link('Source')+'</dt><dd>Successful sync recorded</dd>',
                   '<dt>'+link('Dependencies', '?tab=build')+'</dt><dd>'+escape(info['dependency'])+'</dd>',
                   '<dt>'+link('Releases', '?tab=releases')+'</dt><dd>'+escape(info['release'])+'</dd>',
-                  '<dt>Offline build</dt><dd>Test separately with networking disabled.</dd>',
+                  '<dt>Offline build</dt><dd>Try a build offline before relying on it.</dd>',
                   '<dt>Recovery</dt><dd>Verify a restore separately after exporting.</dd></dl>',
                   '<ul>'])
     parts.extend('<li>'+escape(note)+'</li>' for note in gap_notes(row))
     parts.append('</ul>')
+    parts.append('''<details class="rv-test-guide"><summary>How to test offline</summary>
+      <p>Only need to run the app? Check Releases for a compatible download.
+      If you only want to read the code, keep the saved source. Build from source
+      when you need to turn the code into a working program yourself.</p>
+      <ol>
+        <li>While online, open Offline builds, review missing items and download the offline build package.</li>
+        <li>On a separate test computer, verify the ZIP, extract it into a new folder and open
+        <code>BUILD-OFFLINE.txt</code>. Review the code and run only trusted tools.
+        Follow the preparation steps while connected. Keep the whole folder.</li>
+        <li>At that computer, turn off Wi-Fi, unplug Ethernet and disconnect any other network access.
+        Leave the Vault server connected. For a virtual machine, disconnect its network adapter.</li>
+        <li>Follow the offline steps in the guide for your target. If a download is requested,
+        reconnect to prepare the missing item, then disconnect and try again.</li>
+        <li>Reconnect after the test. If a report was created, open <code>report.json</code> under
+        View offline test results in Offline builds. A pass covers only the check you ran.
+        Keep your tools and test the resulting program where applicable.</li>
+      </ol></details>''')
     if valid and isinstance(csrf, str) and csrf.strip():
         actions = [('/export', 'Download recovery ZIP')]
         if info['pending'] and isinstance(url, str) and url.startswith('https://github.com/'):
@@ -224,6 +243,9 @@ STYLES = """
 .rv-readiness ul{margin:14px 0 0;padding:0 0 0 20px;list-style:disc}
 .rv-readiness li{margin:5px 0;color:#b4c8d5;overflow-wrap:anywhere}
 .rv-readiness a{color:#84e6c3;text-underline-offset:2px;overflow-wrap:anywhere}
+.rv-test-guide{margin:12px 0;border-top:1px solid #304652;padding-top:8px}
+.rv-readiness .rv-test-guide summary{color:#84e6c3;cursor:pointer;font-weight:600}
+.rv-test-guide ol{padding-left:1.4em}
 .rv-readiness form{display:flex;flex-wrap:wrap;gap:10px 12px;margin:14px 0 0}
 .rv-readiness button{min-height:44px}
 .rv-readiness a:focus-visible,.rv-readiness button:focus-visible{outline:2px solid #84e6c3;outline-offset:2px}

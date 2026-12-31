@@ -38,8 +38,8 @@ Key invariants enforced by the test suite:
 |---|---|
 | `scripts/vault_readiness.py` | Pure classifier: `assess()`, `gap_notes()`, `badge_html()`, `panel_html()`, `STYLES` |
 | `scripts/preview_readiness.py` | Offline preview CLI; renders a self-contained HTML document to stdout |
-| `progress.py` | `readiness()` (label/hint/color) and `readiness_html()` used by the live dashboard |
-| `dashboard.py` | Server-rendered dashboard; calls `readiness_html()` per row |
+| `progress.py` | `readiness()` (label/hint/color) used by the readiness classifier |
+| `dashboard.py` | Server-rendered dashboard; shows the badge in the summary and the panel in the expanded row |
 | `progress.js` | Client-side polling, filtering, and UI state updates |
 
 ### `assess()` return value
@@ -114,38 +114,27 @@ python3 -B -m unittest discover -s tests -p 'test*readiness*.py' -v
 
 All tests use the standard library only. No mocks, no browser, no network, no
 filesystem writes (in-memory `sqlite3` where a `Row` object is needed).
-## Preview boundaries and integration checklist
+## Dashboard integration
 
-The checks below describe the current preview. For live rollout, package the classifier with the dashboard, retain the standalone preview outside the image, and verify the existing controls on a running instance.
+Open a saved repository on the dashboard and expand **How to test offline**.
+The guide explains when a release or the source alone is enough. When you
+need a build, it walks through preparing the package online, disconnecting
+the test computer, retrying offline and opening the local report. Leave
+the Vault host connected. Never run project build scripts on that host.
 
-When modifying `dashboard.py`, `Dockerfile`, or `progress.js`, verify the
-following:
+### Dashboard and packaging checks
 
-### `dashboard.py`
-
-- [ ] `readiness_html(row)` is called only when `row['last']` is truthy and
-      the row is not busy. See line 105: `{readiness_html(row) if row['last']
-      and not busy else ''}`.
-- [ ] The `progress.readiness()` function remains the source of the label,
-      hint, and colour for the inline `<p>` readiness line.
-- [ ] `scripts/vault_readiness.py` is **not** imported by `dashboard.py`;
-      the live dashboard uses `progress.readiness_html()`. The
-      `vault_readiness` module is used only by the preview CLI and the test
-      suite.
-- [ ] Add new readiness states to the
-      `KNOWN_STATES` set in `tests/test_readiness_preview.py` and to the
-      `STYLES` block in `scripts/vault_readiness.py`.
-
-### `Dockerfile`
-
-- [ ] `scripts/vault_readiness.py` and `scripts/preview_readiness.py` are
-      **not** copied into the container image (they are developer-only tools).
-      If they are added, confirm they do not import any non-stdlib package.
-- [ ] The `progress.py` module (which contains `readiness()` and
-      `readiness_html()`) **is** copied into the image and must remain
-      importable from `dashboard.py`.
-- [ ] The `PYTHONDONTWRITEBYTECODE=1` env var is set; the preview CLI
-      uses `python3 -IB` (isolated mode) to avoid `__pycache__` writes.
+- [ ] The summary contains one readiness badge alongside the existing sync indicator.
+- [ ] The expanded panel keeps recovery and release actions in separate POST
+      forms with the repository ID and CSRF token. Busy and unsaved rows
+      show a next step without those forms.
+- [ ] The NOMAD review link, indexing, sharing, schedule and sync controls
+      remain available under their existing conditions.
+- [ ] Docker includes `scripts/vault_readiness.py` and `progress.py`. The
+      unprivileged app user can import both. The synthetic preview stays
+      outside the image. Run `tests/docker-smoke.sh` against the candidate.
+- [ ] Run `tests/test_dashboard.py` through unittest discovery in addition
+      to the focused readiness suite.
 
 ### `progress.js`
 
