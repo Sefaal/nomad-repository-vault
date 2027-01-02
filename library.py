@@ -109,7 +109,7 @@ def browse(path, row, params, origin, assistant=None, csrf=None):
         details = build_package.panel(row,oid,name,primary(names),path,csrf,set(files)) if csrf else ''
         header = f'<a href="/">← Repositories</a><h1>{title}</h1>{nav}<script defer src="/progress.js"></script>'
         return page(header+f'<article data-repo="{row["id"]}"><h2>Offline build</h2>'+warning_panel(build_warnings(files))+details+
-                    '<details id="manifests"><summary>Build files</summary>'+(found or '<p>No recognized build files.</p>')+'</details></article>')
+                    '<details id="manifests"><summary>Build files</summary>'+(found or '<p>No recognized build files.</p>')+'</details></article>', build=True)
     file = params.get('file',[''])[0]
     if file and any(part in ('','.','..') for part in file.split('/')):
         raise ValueError

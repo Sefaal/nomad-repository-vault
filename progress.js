@@ -339,6 +339,9 @@
     if (card.querySelector('.transfer')) return;
     const buttons = form.querySelectorAll('button');
     buttons.forEach(button => button.disabled = true);
+    // Hide guidance derived from the previous scan until the refreshed card arrives.
+    const guide = card.querySelector('#offline-assistant');
+    if (guide) guide.hidden = true;
     status.innerHTML = '<div class="transfer" role="status"><div class="line"><b>Submitting…</b><span></span></div><progress aria-label="Submitting"></progress></div>';
     try {
       const result = await fetch(form.action, {method:'POST', body:new URLSearchParams(new FormData(form))});

@@ -146,7 +146,11 @@ def dashboard(rows, token, hours, budget, warning, query, panel, model, reader_e
     Keep a copy on a separate disk.</p></details>""",home=True)
 
 
-def page(content, *, home=False):
+def page(content, *, home=False, build=False):
+    styles = vault_readiness.STYLES if home else ""
+    if build:
+        from scripts.assistant_view import STYLES
+        styles += STYLES
     if not home:
         content = '<a class="brand" href="/"><img src="/rv.svg" width="40" height="40" alt="">Repository Vault</a>'+content
     return """<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -241,7 +245,7 @@ def page(content, *, home=False):
     @media(max-width:720px){.topic-actions>.line{grid-template-columns:minmax(0,1fr)}}
     a.entry:hover{text-decoration:underline} .readme{white-space:pre-wrap;overflow-wrap:anywhere}
     .actions>*{min-width:0;max-width:100%}
-    """ + (vault_readiness.STYLES if home else "") + """</style></head><body><main>
+    """ + styles + """</style></head><body><main>
 """ + content + f"</main><footer>Repository Vault v{escape(VERSION)}</footer></body></html>"
 
 def when(value):

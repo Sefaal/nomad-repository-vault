@@ -149,7 +149,8 @@ class NavigationTest(unittest.TestCase):
     def expected_anchors(self):
         return [('/repo/' + VALID_ID, 'Source'),
                 ('/repo/' + VALID_ID + '?tab=build', 'Dependencies'),
-                ('/repo/' + VALID_ID + '?tab=releases', 'Releases')]
+                ('/repo/' + VALID_ID + '?tab=releases', 'Releases'),
+                ('/repo/' + VALID_ID + '?tab=build#offline-assistant', 'Open offline build assistant')]
 
     def test_panel_links_point_at_source_build_and_release(self):
         for row in (drow(), srow()):
@@ -609,4 +610,3 @@ class BadgeStateVisibilityTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
-

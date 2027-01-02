@@ -197,6 +197,8 @@ def panel_html(row, csrf, busy=False, *, include_badge=True):
                   '<ul>'])
     parts.extend('<li>'+escape(note)+'</li>' for note in gap_notes(row))
     parts.append('</ul>')
+    if valid:
+        parts.append('<p>'+link('Open offline build assistant', '?tab=build#offline-assistant')+'</p>')
     parts.append('''<details class="rv-test-guide"><summary>How to test offline</summary>
       <p>Only need to run the app? Check Releases for a compatible download.
       If you only want to read the code, keep the saved source. Build from source
@@ -251,4 +253,3 @@ STYLES = """
 .rv-readiness a:focus-visible,.rv-readiness button:focus-visible{outline:2px solid #84e6c3;outline-offset:2px}
 @media(max-width:560px){.rv-readiness{padding:14px}.rv-readiness dl{grid-template-columns:1fr;gap:2px}.rv-readiness dt{margin-top:8px}.rv-readiness form{gap:8px}}
 """
-

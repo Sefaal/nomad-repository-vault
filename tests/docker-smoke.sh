@@ -82,6 +82,8 @@ try:
         assert b'How to test offline' in page and b'BUILD-OFFLINE.txt' in page
         assert b'NOMAD AI indexing' in page and page.count(b'action="/export"')==1
         assert not pathlib.Path('/app/scripts/preview_readiness.py').exists()
+        assert not pathlib.Path('/app/scripts/preview_assistant.py').exists()
+        assert b'?tab=build#offline-assistant' in page
         import json,hashlib
         endpoint='/api/v1/repos/'+rid
         headers={'Authorization':'Bearer '+reader_token}
@@ -99,6 +101,9 @@ try:
         import io,zipfile
         status,build=request(auth,target='/repo/'+rid+'?tab=build')
         assert status==200 and b'Source only' in build
+        assert build.count(b'id="offline-assistant"')==1
+        assert build.count(b'class="rv-a-goal ')==3
+        assert b'class="rv-a-build"' not in build
         rev=re.search(rb'name="revision" value="([a-f0-9]+)"',build)[1].decode()
         status,body=request(auth,dict(csrf=csrf,id=rid,revision=rev),'/build-package')
         assert status==200

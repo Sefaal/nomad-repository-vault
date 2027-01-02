@@ -39,14 +39,20 @@ def save(path,oid,data):
     return json.dumps(dict(revision=oid,targets=[options[int(i)] for i in ids]))
 
 
-def panel(row,oid,names,plan,fields,busy):
-    options=choices(names,plan)
+def selection_state(row,oid,options):
     previous=json.loads(row['build_selection'] or '{}')
     saved={tuple(item) for item in previous.get('targets',[])}
+    selected=saved.intersection(options)
+    changed=bool(saved) and (previous.get('revision')!=oid or saved!=selected)
+    return saved,selected,changed
+
+
+def panel(row,oid,names,plan,fields,busy,*,options=None):
+    if options is None:
+        options=choices(names,plan)
+    saved,selected,changed=selection_state(row,oid,options)
     if not options and not saved:
         return ""
-    selected=saved.intersection(options)
-    changed=saved and (previous.get('revision')!=oid or saved!=selected)
     message=''
     if changed:
         message=f'<p class="warn">Build choices changed or the source was updated. Review and save again. {len(saved-selected)} previous choices are unavailable.</p>'

@@ -15,6 +15,7 @@ import cargo_cache
 from prepare_projects import RECIPES
 from build_inventory import build_warnings, discover, LOCKS, ROOT_CACHE
 import build_selection
+from scripts.assistant_view import assistant_html
 import python_cache
 from vault import git
 
@@ -87,15 +88,19 @@ def panel(row, oid, ref, preferred, path, csrf, names=None):
         and apply only to the listed checks. They do not change the library status.</p>
         <label>Local report<input type="file" accept=".json" id="build-report" data-revision="{escape(oid)}"></label>
         <div role="status" id="report-result"></div></details>"""
+    options=build_selection.choices(names,plan)
+    _,selected,changed=build_selection.selection_state(row,oid,options)
+    guide=assistant_html(row,names,plan,busy=busy,has_selection=bool(selected) and not changed)
     outcome = escape(row['status'] or '') if not busy else ''
     return f"""<p class="ok">Source saved · {escape(ref)} · {oid[:10]}</p>
+    <div id="offline-assistant"><h3>Offline build assistant</h3>{guide}</div>
     <div id="checks" role="status">{render(row) or outcome}</div>
     <div class="actions">{recheck}</div><p>{guidance}</p>
     {coverage_html((row['coverage'] or '').split(' · GitHub · ')[0])}
     {readiness_html(row) if not busy else ''}
     <p>Release checks verify downloaded files only. Offline test results stay on your development computer.</p>
     {viewer}
-    {build_selection.panel(row,oid,names,plan,fields,busy)}
+    {build_selection.panel(row,oid,names,plan,fields,busy,options=options)}
     {summary}<p>{escape(npm)}</p>
     <p>The ZIP includes source, cached dependencies, checksums and <b>BUILD-OFFLINE.txt</b>.
     Read the guide and test on a separate computer before going offline. Only run code you trust.</p>

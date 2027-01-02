@@ -5,6 +5,13 @@
 !scripts/
 scripts/*
 !scripts/vault_readiness.py
+!scripts/offline_assistant.py
+!scripts/assistant_view.py
+!scripts/assistant_platforms.py
+!scripts/assistant_requirements.py
+!scripts/assistant_reports.py
+!scripts/assistant_help.py
+!scripts/assistant_steps.py
 !storage.py
 !vault.py
 !RESTORE.md
